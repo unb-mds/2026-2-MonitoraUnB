@@ -53,7 +53,7 @@ class ScrapingRequest(BaseModel):
         description="Nível de ensino: G=Graduação, S=Stricto Sensu, L=Lato Sensu, F=Formação Complementar",
     )
     departamento_sigaa_id: Optional[int] = Field(
-        673, description="ID SIGAA do departamento (ex: 673 = UnB Campus Gama, 518 = Matemática, ou null para todos)"
+        None, description="ID SIGAA do departamento (ex: 673 = UnB Campus Gama, 518 = Matemática, ou null para todos)"
     )
     tipo: Optional[int] = Field(
         default=2, description="Tipo: 2=DISCIPLINA, 1=ATIVIDADE, 4=BLOCO, 3=MÓDULO"

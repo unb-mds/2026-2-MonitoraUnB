@@ -6,6 +6,7 @@ sqlalchemy
 pydantic-settings
 httpx
 beautifulsoup4
+lxml
 pytest
 python-dotenv
 openpyxl
