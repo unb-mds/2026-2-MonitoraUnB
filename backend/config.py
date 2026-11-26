@@ -2,20 +2,20 @@
 Configurações da aplicação carregadas via variáveis de ambiente (.env).
 """
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
 from functools import lru_cache
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
-
 
 
 class Settings(BaseSettings):
     """Configurações da aplicação."""
 
     model_config = SettingsConfigDict(
-            env_file=".env",
-            env_file_encoding="utf-8",
-            extra="ignore",
-        )
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
     # Database
     DB_HOST: str = "localhost"
     DB_PORT: int = 5432
@@ -23,9 +23,14 @@ class Settings(BaseSettings):
     DB_PASSWORD: str = ""
     DB_NAME: str = "monitora_unb"
 
-
     # Scraper
+    SCRAPER_CONCURRENCY: int = 1
     SCRAPER_DELAY: float = 1.5
+    SCRAPER_MAX_REQUESTS_PER_SECOND: float = 2.0
+    SCRAPER_MAX_RETRIES: int = 3
+    SCRAPER_RETRY_BACKOFF: float = 1.0
+    SCRAPER_REQUEST_TIMEOUT: float = 45.0
+    SCRAPER_HTML_PARSER: str = "lxml"
     SIGAA_BASE_URL: str = "https://sigaa.unb.br/sigaa"
 
     # Email (SMTP)
@@ -55,5 +60,3 @@ class Settings(BaseSettings):
 @lru_cache()
 def get_settings() -> Settings:
     return Settings()
-
-# comentario de teste
