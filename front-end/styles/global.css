@@ -169,7 +169,8 @@ select:focus-visible {
     align-items: flex-start;
     justify-content: center;
     gap: 0;
-    max-width: 420px;
+    width: min(100%, 560px);
+    max-width: 560px;
     margin: 28px auto 0;
     padding: 0 16px;
 }
@@ -182,6 +183,7 @@ select:focus-visible {
     position: relative;
     flex: 1;
     min-width: 0;
+    padding: 0 10px;
 }
 
 .stepper li:not(:last-child)::after {
@@ -227,10 +229,14 @@ select:focus-visible {
 }
 
 .stepper .rotulo {
+    display: block;
     font-size: 0.8rem;
     font-weight: 600;
     color: #8a96a3;
     text-align: center;
+    line-height: 1.3;
+    max-width: 11ch;
+    text-wrap: balance;
 }
 
 .stepper li.ativa .rotulo {
