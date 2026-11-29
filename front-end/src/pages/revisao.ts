@@ -19,7 +19,7 @@ function iniciar(): void {
   definirTexto("matricula", dados.matricula);
   definirTexto("email", dados.email);
   definirTexto("semestre", dados.semestre);
-  definirTexto("disciplina", dados.disciplinaNome);
+  definirTexto("disciplina", `${dados.disciplina} — ${dados.disciplinaNome}`);
   definirTexto("professor", dados.professor || "Não informado");
   definirTexto("ira", formatarIra(dados.ira));
 
@@ -43,11 +43,15 @@ function iniciar(): void {
 
     try {
       await enviarInscricao(dados);
+      definirTexto("status", "Inscrição registrada. Redirecionando...");
       window.location.href = "solicitacao-registrada.html";
-    } catch {
+    } catch (erro) {
       botaoEnviar.setAttribute("aria-disabled", "false");
       botaoEnviar.textContent = "Confirmar e Enviar";
-      definirTexto("status", "Erro ao enviar. Tente novamente.");
+      definirTexto(
+        "status",
+        erro instanceof Error ? erro.message : "Erro ao enviar. Tente novamente.",
+      );
     }
   });
 }

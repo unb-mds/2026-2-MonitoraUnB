@@ -1,9 +1,9 @@
-import { extrairDadosHistorico } from "../services/inscricao.js";
+import {
+  extrairDadosHistorico,
+  obterProcessoAberto,
+} from "../services/inscricao.js";
 import { salvarInscricao, salvarMotivo } from "../utils/storage.js";
 import { ehPdf } from "../utils/validadores.js";
-
-const SEMESTRE_ATUAL = "2026/2";
-
 const inputHistorico = document.getElementById("historico") as HTMLInputElement;
 const campoEmail = document.getElementById("email") as HTMLInputElement;
 const campoDisciplina = document.getElementById("disciplina") as HTMLInputElement;
@@ -112,17 +112,29 @@ botaoContinuar.addEventListener("click", async (evento) => {
   definirCarregando(true);
 
   try {
-    const historico = await extrairDadosHistorico(arquivo, codigo);
+    const processo = await obterProcessoAberto();
+    const historico = await extrairDadosHistorico(
+      arquivo,
+      codigo,
+      campoMatricula.value.trim(),
+    );
 
     salvarInscricao({
       aluno: historico.aluno,
       matricula: historico.matricula,
       ira: historico.ira,
-      semestre: SEMESTRE_ATUAL,
-      disciplina: codigo,
-      disciplinaNome: codigo,
+      semestre: processo.semestre,
+      disciplina: historico.disciplina.codigo,
+      disciplinaNome: historico.disciplina.nome,
       professor: campoProfessor.value.trim(),
       email: campoEmail.value.trim(),
+      tokenValidacao: historico.token_validacao,
+      mencao: historico.disciplina.mencao,
+      situacaoDisciplina: historico.disciplina.situacao,
+      periodoDisciplina: historico.disciplina.periodo,
+      coefMencao: historico.disciplina.coef_mencao,
+      coeficienteCandidatura: historico.coeficiente_candidatura,
+      declaracaoSemOutraBolsa: true,
       arquivoHistorico: arquivo.name,
     });
 
