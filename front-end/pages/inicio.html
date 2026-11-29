@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MonitoraUnB — Sistema de Monitoria</title>
     <link rel="stylesheet" href="/styles/global.css">
+    <link rel="stylesheet" href="/styles/animacoes.css">
     <link rel="stylesheet" href="/styles/inicio.css">
     <link rel="icon" type="image/x-icon" href="as_bas_cor.jpg">
 </head>
@@ -34,7 +35,7 @@
 
     <section class="lp-hero" aria-labelledby="lp-hero-titulo">
         <div class="lp-hero-inner">
-            <div class="lp-hero-copy">
+            <div class="lp-hero-copy" data-reveal="left" style="--reveal-delay: 0ms">
                 <p class="lp-hero-kicker">Universidade de Brasília · FCTE</p>
                 <h1 id="lp-hero-titulo">Sua inscrição para monitoria, simples e transparente.</h1>
                 <p class="lp-hero-lead">
@@ -44,7 +45,7 @@
                 <a href="inscricao.html" class="btn lp-hero-cta">Portal do Aluno →</a>
             </div>
 
-            <aside class="lp-hero-card" aria-label="Exemplo de resumo da candidatura">
+            <aside class="lp-hero-card" aria-label="Exemplo de resumo da candidatura" data-reveal="right" style="--reveal-delay: 120ms">
                 <p class="lp-hero-card-label">Resumo da candidatura</p>
                 <h2 class="lp-hero-card-titulo">Revise antes de enviar</h2>
                 <ul class="lp-hero-checks">
@@ -61,32 +62,34 @@
     <main>
         <section id="como-funciona" class="lp-secao" aria-labelledby="titulo-como">
             <div class="lp-secao-inner">
-                <h2 id="titulo-como">Como funciona</h2>
-                <p class="lp-secao-sub">Quatro etapas do início ao registro da sua candidatura.</p>
+                <div data-reveal="up">
+                    <h2 id="titulo-como">Como funciona</h2>
+                    <p class="lp-secao-sub">Quatro etapas do início ao registro da sua candidatura.</p>
+                </div>
 
                 <ol class="lp-passos">
-                    <li class="lp-passo">
+                    <li class="lp-passo" data-reveal="up" style="--reveal-delay: 0ms">
                         <span class="lp-passo-icone" aria-hidden="true">
                             <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                         </span>
                         <h3>1. Preencha e envie</h3>
                         <p>Informe e-mail, matrícula e disciplina, e anexe seu histórico escolar em PDF.</p>
                     </li>
-                    <li class="lp-passo">
+                    <li class="lp-passo" data-reveal="up" style="--reveal-delay: 80ms">
                         <span class="lp-passo-icone" aria-hidden="true">
                             <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                         </span>
                         <h3>2. Validação automática</h3>
                         <p>O sistema confere vínculo ativo, matrícula e aprovação na disciplina.</p>
                     </li>
-                    <li class="lp-passo">
+                    <li class="lp-passo" data-reveal="up" style="--reveal-delay: 160ms">
                         <span class="lp-passo-icone" aria-hidden="true">
                             <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                         </span>
                         <h3>3. Revise seus dados</h3>
                         <p>Se estiver apto, confira o resumo. Se não, você vê o motivo na hora.</p>
                     </li>
-                    <li class="lp-passo">
+                    <li class="lp-passo" data-reveal="up" style="--reveal-delay: 240ms">
                         <span class="lp-passo-icone" aria-hidden="true">
                             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
                         </span>
@@ -98,7 +101,7 @@
         </section>
 
         <section id="coeficiente" class="lp-secao lp-secao-alt" aria-labelledby="titulo-coef">
-            <div class="lp-secao-inner lp-coef-inner">
+            <div class="lp-secao-inner lp-coef-inner" data-reveal="up">
                 <h2 id="titulo-coef">Como o coeficiente é calculado</h2>
                 <p class="lp-secao-sub">O ranking usa uma regra automática, sem digitação manual.</p>
 
@@ -113,18 +116,18 @@
 
         <section id="duvidas" class="lp-secao" aria-labelledby="titulo-faq">
             <div class="lp-secao-inner lp-faq-inner">
-                <h2 id="titulo-faq">Dúvidas frequentes</h2>
+                <h2 id="titulo-faq" data-reveal="up">Dúvidas frequentes</h2>
 
                 <div class="lp-faq">
-                    <details class="lp-faq-item" open>
+                    <details class="lp-faq-item" open data-reveal="up" style="--reveal-delay: 0ms">
                         <summary>Que documento preciso enviar?</summary>
                         <p>Seu histórico escolar em PDF. O sistema extrai os dados e valida tudo automaticamente.</p>
                     </details>
-                    <details class="lp-faq-item">
+                    <details class="lp-faq-item" data-reveal="up" style="--reveal-delay: 70ms">
                         <summary>Posso me inscrever mais de uma vez no mesmo semestre?</summary>
                         <p>Não. Cada matrícula registra uma candidatura por processo seletivo aberto, evitando duplicidade no ranking.</p>
                     </details>
-                    <details class="lp-faq-item">
+                    <details class="lp-faq-item" data-reveal="up" style="--reveal-delay: 140ms">
                         <summary>E se eu não atender aos requisitos?</summary>
                         <p>O sistema informa o motivo na hora (vínculo, aprovação na disciplina ou outros critérios) e você pode corrigir o que for possível antes de tentar de novo.</p>
                     </details>
@@ -133,7 +136,7 @@
         </section>
 
         <section class="lp-cta-final" aria-labelledby="titulo-cta-final">
-            <div class="lp-cta-final-inner">
+            <div class="lp-cta-final-inner" data-reveal="up">
                 <h2 id="titulo-cta-final">Pronto para se candidatar?</h2>
                 <p>Leva poucos minutos e você só precisa do seu histórico em PDF.</p>
                 <a href="inscricao.html" class="btn lp-hero-cta">Ir para o Portal do Aluno →</a>
@@ -151,6 +154,7 @@
         </div>
     </footer>
 
+    <script type="module" src="/dist/pages/inicio.js"></script>
 </body>
 
 </html>

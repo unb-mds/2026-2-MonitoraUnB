@@ -1,0 +1,39 @@
+/* ==================================================
+   Animações compartilhadas — só opacity / transform
+================================================== */
+
+[data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition:
+        opacity 0.55s ease,
+        transform 0.55s ease;
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+}
+
+[data-reveal="left"] {
+    transform: translate3d(-18px, 0, 0);
+}
+
+[data-reveal="right"] {
+    transform: translate3d(18px, 0, 0);
+}
+
+[data-reveal="up"] {
+    transform: translate3d(0, 18px, 0);
+}
+
+[data-reveal].is-revealed {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-reveal] {
+        opacity: 1;
+        transform: none;
+        transition: none;
+        will-change: auto;
+    }
+}

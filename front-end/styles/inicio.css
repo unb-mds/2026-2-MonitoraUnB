@@ -113,10 +113,6 @@
     align-items: center;
 }
 
-.lp-hero-copy {
-    animation: lp-rise 0.7s ease both;
-}
-
 .lp-hero-kicker {
     font-size: 0.78rem;
     font-weight: 700;
@@ -179,7 +175,6 @@
     border-radius: 16px;
     padding: 28px 26px 24px;
     box-shadow: 0 18px 48px rgba(0, 20, 60, 0.28);
-    animation: lp-rise 0.75s ease 0.12s both;
 }
 
 .lp-hero-card-label {
@@ -411,7 +406,6 @@
     color: var(--texto-suave);
     font-size: 0.95rem;
     line-height: 1.55;
-    animation: lp-faq-open 0.22s ease;
 }
 
 /* CTA final */
@@ -463,37 +457,9 @@
     color: var(--prof-verde);
 }
 
-/* Motions */
-
-@keyframes lp-rise {
-    from {
-        opacity: 0;
-        transform: translateY(14px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes lp-faq-open {
-    from {
-        opacity: 0;
-        transform: translateY(-4px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .lp-hero-copy,
-    .lp-hero-card,
-    .lp-faq-item p,
     .lp-passo,
     .lp-hero-cta {
-        animation: none !important;
         transition: none !important;
     }
 }
