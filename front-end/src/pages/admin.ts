@@ -95,7 +95,7 @@ function formatarData(iso: string): string {
 function aviso(texto: string, tipo: "ok" | "erro"): void {
   const el = $("aviso");
   el.textContent = texto;
-  el.className = tipo;
+  el.className = `admin-aviso ${tipo}`;
   el.hidden = false;
 }
 
@@ -103,7 +103,7 @@ function confirmar(titulo: string, texto: string, perigo: boolean): Promise<bool
   const dlg = $<HTMLDialogElement>("dialogo");
   $("d-titulo").textContent = titulo;
   $("d-texto").textContent = texto;
-  $("d-ok").className = perigo ? "btn btn-perigo" : "btn btn-pri";
+  $("d-ok").className = perigo ? "btn btn-perigo" : "btn btn-verde";
   dlg.returnValue = "";
   return new Promise((resolver) => {
     dlg.addEventListener("close", () => resolver(dlg.returnValue === "sim"), { once: true });
@@ -135,7 +135,7 @@ function desenhar(processos: Processo[]): void {
     const acao = ACOES[p.status];
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = acao.perigo ? "btn btn-perigo" : "btn btn-sec";
+    btn.className = acao.perigo ? "btn btn-perigo" : "btn btn-secundario";
     btn.textContent = acao.rotulo;
     btn.addEventListener("click", () => executar(p, btn));
     const tdAcao = document.createElement("td");
@@ -191,6 +191,6 @@ async function criar(ev: Event): Promise<void> {
 $("form-novo").addEventListener("submit", criar);
 $("sair").addEventListener("click", () => {
   // TODO (colega do back/front): chamar a rota de logout do projeto e redirecionar para o login.
-  window.location.href = "/login";
+  window.location.href = "login-professor.html";
 });
 carregar();
