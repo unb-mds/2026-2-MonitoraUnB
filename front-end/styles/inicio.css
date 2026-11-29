@@ -95,10 +95,7 @@
 /* ---------- Hero ---------- */
 
 .lp-hero {
-    background:
-        radial-gradient(ellipse 80% 70% at 12% 20%, rgba(61, 186, 110, 0.14), transparent 55%),
-        radial-gradient(ellipse 70% 60% at 88% 80%, rgba(0, 47, 122, 0.55), transparent 50%),
-        linear-gradient(145deg, var(--unb-azul) 0%, var(--unb-azul-escuro) 100%);
+    background: var(--unb-azul);
     color: #ffffff;
     padding: 64px 5% 72px;
     overflow: hidden;
@@ -170,7 +167,7 @@
 }
 
 .lp-hero-card {
-    background: #ffffff;
+    background: #f7f9fc;
     color: var(--texto);
     border-radius: 16px;
     padding: 28px 26px 24px;
@@ -233,6 +230,21 @@
 .lp-hero-card-btn {
     width: 100%;
     justify-content: center;
+}
+
+.lp-hero-card-btn-ilustrativo {
+    pointer-events: none;
+    cursor: default;
+    transition: none;
+    animation: none;
+    opacity: 0.9;
+}
+
+.lp-hero-card-btn-ilustrativo:hover {
+    transform: none;
+    box-shadow: none;
+    background: var(--unb-azul);
+    color: #ffffff;
 }
 
 /* ---------- Seções ---------- */
