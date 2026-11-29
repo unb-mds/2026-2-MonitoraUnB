@@ -107,6 +107,27 @@ function atualizarStats(lista: InscricaoRanking[]): void {
   }
 }
 
+function aplicarStatusNaLinha(
+    linha: HTMLTableRowElement,
+    status: StatusInscricao,
+): void {
+    linha.classList.remove("aprovado", "reprovado");
+    if (status !== "pendente") {
+        linha.classList.add(status);
+    }
+
+    const situacao = linha.querySelector(".situacao");
+    if (situacao) {
+        situacao.textContent = ROTULOS[status];
+    }
+
+    const btnAprovar = linha.querySelector<HTMLButtonElement>(".btn-aprovar");
+    const btnReprovar = linha.querySelector<HTMLButtonElement>(".btn-reprovar");
+
+    btnAprovar?.setAttribute("aria-pressed", String(status === "aprovado"));
+    btnReprovar?.setAttribute("aria-pressed", String(status === "reprovado"));
+}
+
 function desenhar(comTransicao = false): void {
     const lista = filtradas();
     atualizarStats(lista);
@@ -263,10 +284,12 @@ corpo.addEventListener("click", (e) => {
     const acao = botao.dataset.acao;
     if (!ehStatusInscricao(acao)) return;
 
-    inscricoes.forEach((i) => {
-        if (i.id === id) i.status = acao;
-    });
-    desenhar(true);
+    const inscricao = inscricoes.find((i) => i.id === id);
+    if (!inscricao || inscricao.status === acao) return;
+
+    inscricao.status = acao;
+    aplicarStatusNaLinha(linha, acao);
+    atualizarStats(filtradas());
 });
 
 iniciarReveals();

@@ -215,14 +215,23 @@ tr.reprovado td { background: #fffafa; }
 }
 
 .btn-aprovar {
-    background: var(--prof-verde);
-    color: #ffffff;
+    background: #ffffff;
+    color: var(--prof-verde);
     border-color: var(--prof-verde);
 }
 
-.btn-aprovar:hover,
+.btn-aprovar:hover {
+    background: var(--prof-verde-claro);
+}
+
 .btn-aprovar[aria-pressed="true"] {
+    background: var(--prof-verde);
+    color: #ffffff;
+}
+
+.btn-aprovar[aria-pressed="true"]:hover {
     background: var(--prof-verde-escuro);
+    border-color: var(--prof-verde-escuro);
 }
 
 .btn-reprovar {
@@ -231,7 +240,10 @@ tr.reprovado td { background: #fffafa; }
     border-color: var(--vermelho);
 }
 
-.btn-reprovar:hover,
+.btn-reprovar:hover {
+    background: var(--vermelho-claro);
+}
+
 .btn-reprovar[aria-pressed="true"] {
     background: var(--vermelho);
     color: #ffffff;
