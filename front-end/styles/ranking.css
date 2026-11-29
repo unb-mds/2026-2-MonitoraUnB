@@ -289,7 +289,7 @@ tr.reprovado td { background: #fffafa; }
         flex-direction: column;
     }
 
-    #btn-sair {
-        width: 100%;
+    .site-header #btn-sair {
+        width: auto;
     }
 }
