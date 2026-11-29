@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MonitoraUnB — Inscrição</title>
     <link rel="stylesheet" href="/styles/global.css">
+    <link rel="stylesheet" href="/styles/animacoes.css">
     <link rel="stylesheet" href="/styles/inscricao.css">
     <link rel="icon" type="image/x-icon" href="as_bas_cor.jpg">
 </head>
@@ -24,7 +25,7 @@
         <a href="inicio.html" class="btn-trocar">← Trocar Portal</a>
     </header>
 
-    <ol class="stepper" aria-label="Etapas da inscrição">
+    <ol class="stepper anim-stepper" aria-label="Etapas da inscrição">
         <li class="ativa">
             <span class="bolinha">1</span>
             <span class="rotulo">Seleção</span>
@@ -41,7 +42,7 @@
 
     <main class="conteudo">
         <div class="coluna">
-            <section class="card form-card">
+            <section class="card form-card" data-reveal="up">
 
                 <div class="campo">
                     <label for="email">E-mail institucional</label>

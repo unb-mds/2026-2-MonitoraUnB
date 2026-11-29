@@ -38,3 +38,13 @@ export function iniciarReveals(raiz: ParentNode = document): void {
 
   alvos.forEach((el) => observador.observe(el));
 }
+
+export function prefereMenosMovimentoAgora(): boolean {
+  return prefereMenosMovimento();
+}
+
+export function reiniciarAnimacaoClasse(el: Element, classe: string): void {
+  el.classList.remove(classe);
+  void (el as HTMLElement).offsetWidth;
+  el.classList.add(classe);
+}

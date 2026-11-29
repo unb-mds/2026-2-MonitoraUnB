@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MonitoraUnB — Confirmação</title>
     <link rel="stylesheet" href="/styles/global.css">
+    <link rel="stylesheet" href="/styles/animacoes.css">
     <link rel="stylesheet" href="/styles/revisao.css">
     <link rel="icon" type="image/x-icon" href="as_bas_cor.jpg">
 </head>
@@ -24,7 +25,7 @@
         <a href="inicio.html" class="btn-trocar">← Trocar Portal</a>
     </header>
 
-    <ol class="stepper" aria-label="Etapas da inscrição">
+    <ol class="stepper anim-stepper" aria-label="Etapas da inscrição">
         <li class="feita">
             <span class="bolinha">✓</span>
             <span class="rotulo">Seleção</span>
@@ -42,14 +43,14 @@
     <main class="conteudo">
         <div class="coluna-larga">
 
-            <div class="alerta alerta-info">
+            <div class="alerta alerta-info" data-reveal="up">
                 <span class="alerta-icone">i</span>
                 <span>Dados extraídos automaticamente do seu Histórico Escolar SIGAA. Verifique se estão corretos antes de prosseguir.</span>
             </div>
 
             <div class="revisao-grid">
 
-                <section class="card painel-dados">
+                <section class="card painel-dados" data-reveal="left">
                     <div class="icone-caixa azul" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                     </div>
@@ -71,9 +72,13 @@
                         <span class="dado-label">IRA</span>
                         <span class="dado-valor ira-valor" id="ira"><!-- TS --></span>
                     </div>
+                    <div class="dado">
+                        <span class="dado-label">Coeficiente</span>
+                        <span class="dado-valor coef-valor" id="coeficiente"><!-- TS --></span>
+                    </div>
                 </section>
 
-                <section class="card painel-analise">
+                <section class="card painel-analise" data-reveal="right">
                     <div class="icone-caixa verde" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
                     </div>
@@ -103,12 +108,12 @@
 
             </div>
 
-            <div class="campo-check confirmacao-check">
+            <div class="campo-check confirmacao-check" data-reveal="up">
                 <input type="checkbox" id="confirmo-dados" name="confirmo-dados">
                 <label for="confirmo-dados">Confirmo que os dados acima estão corretos e que o histórico enviado é autêntico e de minha autoria.</label>
             </div>
 
-            <div class="acoes">
+            <div class="acoes" data-reveal="up">
                 <a href="inscricao.html" class="btn btn-link">← Voltar</a>
                 <a href="#" id="enviar" class="btn btn-primario" role="button">Confirmar e Enviar</a>
             </div>

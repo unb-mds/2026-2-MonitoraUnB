@@ -4,6 +4,10 @@
     margin-top: 8px;
 }
 
+.form-card.processando {
+    box-shadow: 0 10px 28px rgba(0, 61, 165, 0.12);
+}
+
 #disciplina {
     text-transform: uppercase;
 }
@@ -67,6 +71,12 @@
     min-height: 72px;
     overflow: hidden;
     transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.upload-zona.lendo {
+    border-style: solid;
+    border-color: var(--unb-azul);
+    background: var(--unb-azul-claro);
 }
 
 .upload-zona:hover,
@@ -170,6 +180,10 @@
     letter-spacing: 0.02em;
 }
 
+.upload-zona.lendo .upload-badge {
+    background: var(--unb-azul);
+}
+
 .form-acoes {
     display: flex;
     justify-content: flex-end;
@@ -177,6 +191,26 @@
 
 .form-acoes .btn {
     min-width: 150px;
+}
+
+.form-acoes .btn[aria-disabled="true"] {
+    pointer-events: none;
+    opacity: 0.88;
+}
+
+.campo.invalido input,
+.campo.invalido select,
+.campo-check.invalido {
+    border-color: var(--vermelho) !important;
+    box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.12);
+}
+
+.campo-check.invalido {
+    background: var(--vermelho-claro);
+}
+
+#mensagem-erro {
+    margin-bottom: 18px;
 }
 
 @media (max-width: 700px) {

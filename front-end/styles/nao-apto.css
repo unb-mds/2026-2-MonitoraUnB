@@ -4,6 +4,7 @@
     text-align: center;
     border-color: #f0b8b1;
     margin-top: 12px;
+    transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
 .icone-alerta {

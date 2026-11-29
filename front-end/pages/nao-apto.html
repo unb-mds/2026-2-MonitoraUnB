@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MonitoraUnB — Não apto</title>
     <link rel="stylesheet" href="/styles/global.css">
+    <link rel="stylesheet" href="/styles/animacoes.css">
     <link rel="stylesheet" href="/styles/nao-apto.css">
     <link rel="icon" type="image/x-icon" href="as_bas_cor.jpg">
 </head>
@@ -27,7 +28,7 @@
     <main class="conteudo">
         <div class="coluna">
 
-            <section class="card nao-apto-card">
+            <section class="card nao-apto-card" data-reveal="up">
                 <div class="icone-alerta" aria-hidden="true">!</div>
                 <h1>Não apto</h1>
                 <h2>Motivo</h2>
@@ -38,7 +39,7 @@
                 <p id="motivo-detalhe"><!-- detalhe dos pré-requisitos, preenchido pelo TypeScript --></p>
             </section>
 
-            <div class="acoes">
+            <div class="acoes" data-reveal="up">
                 <a href="inscricao.html" class="btn btn-secundario">← Voltar e editar</a>
                 <a href="inicio.html" class="btn btn-primario">Ir para o início</a>
             </div>

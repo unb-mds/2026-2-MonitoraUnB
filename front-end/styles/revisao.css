@@ -43,6 +43,10 @@
     color: var(--sucesso);
 }
 
+.coef-valor {
+    color: var(--unb-azul);
+}
+
 .elegivel {
     display: flex;
     align-items: center;
@@ -77,6 +81,16 @@
     color: var(--pendente-texto);
     font-size: 0.85rem;
     font-weight: 700;
+}
+
+#status[data-estado="carregando"] {
+    background: var(--unb-azul-claro);
+    color: var(--unb-azul);
+}
+
+#status[data-estado="erro"] {
+    background: var(--vermelho-claro);
+    color: var(--vermelho);
 }
 
 .confirmacao-check {
