@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MonitoraUnB — Administração</title>
     <link rel="stylesheet" href="/styles/global.css">
+    <link rel="stylesheet" href="/styles/animacoes.css">
     <link rel="stylesheet" href="/styles/botao-admin.css">
     <link rel="icon" type="image/x-icon" href="as_bas_cor.jpg">
 </head>
@@ -27,16 +28,16 @@
     <main class="conteudo">
         <div class="coluna-larga admin-painel">
 
-            <div class="painel-topo">
+            <div class="painel-topo" data-reveal="up">
                 <div>
                     <h1 class="painel-titulo">Processos seletivos</h1>
                     <p class="painel-sub">Crie, abra e encerre processos de monitoria</p>
                 </div>
             </div>
 
-            <p id="aviso" class="admin-aviso" role="status" aria-live="polite" hidden></p>
+            <p id="aviso" class="admin-aviso anim-status" role="status" aria-live="polite" hidden></p>
 
-            <section class="card" aria-labelledby="t-novo">
+            <section class="card" aria-labelledby="t-novo" data-reveal="up">
                 <h2 id="t-novo" class="admin-secao-titulo">Novo processo</h2>
                 <form id="form-novo" class="admin-form" novalidate>
                     <div class="campo">
@@ -58,7 +59,7 @@
                 <p class="admin-dica">O processo nasce como agendado. Abra as inscrições depois que as disciplinas do semestre estiverem carregadas.</p>
             </section>
 
-            <section class="card admin-lista-card" aria-labelledby="t-lista">
+            <section class="card admin-lista-card" aria-labelledby="t-lista" data-reveal="up">
                 <h2 id="t-lista" class="admin-secao-titulo">Processos criados</h2>
                 <div class="admin-rolagem">
                     <table class="admin-tabela">

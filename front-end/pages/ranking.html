@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MonitoraUnB — Painel do Professor</title>
     <link rel="stylesheet" href="/styles/global.css">
+    <link rel="stylesheet" href="/styles/animacoes.css">
     <link rel="stylesheet" href="/styles/ranking.css">
     <link rel="icon" type="image/x-icon" href="as_bas_cor.jpg">
     <link rel="stylesheet" href="/styles/processo-admin.css">
@@ -28,7 +29,7 @@
     <main class="conteudo">
         <div class="coluna-larga">
 
-            <div class="painel-topo">
+            <div class="painel-topo" data-reveal="up">
                 <div>
                     <h1 class="painel-titulo">Painel do Professor</h1>
                     <p class="painel-sub" id="painel-subtitulo">Ranking de candidatos às monitorias</p>
@@ -36,7 +37,7 @@
                 <button type="button" class="btn btn-secundario" id="btn-sair">Sair</button>
             </div>
 
-            <section class="stats-grid" aria-label="Resumo dos candidatos">
+            <section class="stats-grid" aria-label="Resumo dos candidatos" data-reveal="up">
                 <div class="stat-card stat-total">
                     <span class="stat-valor" id="stat-total">0</span>
                     <span class="stat-label">Total de candidatos</span>
@@ -74,7 +75,7 @@
                 <p class="contador" id="contador"></p>
                 <div class="botoes-barra">
                     <div id="pa-bloco" class="pa-bloco">
-                        <span id="pa-status" class="pa-status"></span>
+                        <span id="pa-status" class="pa-status anim-status"></span>
                         <button type="button" class="btn btn-verde btn-baixar" id="pa-iniciar">Iniciar processo seletivo</button>
                     </div>
                     <button type="button" class="btn btn-verde btn-baixar" id="btn-baixar">↓ Baixar planilha</button>

@@ -162,6 +162,14 @@
     background: #fbfcff;
 }
 
+.ranking-tabela tbody tr.anim-linha-topo:hover {
+    background: rgba(29, 112, 68, 0.07);
+}
+
+.ranking-tabela {
+    transition: opacity 0.25s ease;
+}
+
 .ranking-tabela tbody tr:last-child td {
     border-bottom: none;
 }

@@ -113,6 +113,7 @@
     border-radius: 999px;
     font-size: 0.78rem;
     font-weight: 700;
+    transition: color 0.25s ease, background-color 0.25s ease;
 }
 
 .selo-AGENDADO {
