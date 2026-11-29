@@ -1,7 +1,18 @@
 /* PÁGINA — Landing MonitoraUnB */
 
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+}
+
 .pagina-inicio {
     background: #ffffff;
+}
+
+.pagina-inicio #como-funciona,
+.pagina-inicio #antes-de-se-inscrever,
+.pagina-inicio #duvidas {
+    scroll-margin-top: 88px;
 }
 
 /* ---------- Top bar ---------- */
@@ -341,6 +352,11 @@
     margin-bottom: 16px;
 }
 
+.lp-passo-icone-verde {
+    background: var(--prof-verde-claro);
+    color: var(--prof-verde);
+}
+
 .lp-passo-icone svg {
     width: 22px;
     height: 22px;
@@ -364,28 +380,44 @@
     line-height: 1.55;
 }
 
-/* Coeficiente */
+/* Antes de se inscrever */
 
-.lp-coef-inner {
-    max-width: 720px;
-    text-align: center;
+.lp-antes-cards {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
 }
 
-.lp-formula {
-    background: var(--unb-azul-claro);
-    border: 1px solid var(--unb-azul-suave);
+.lp-antes-card {
+    background: #ffffff;
+    border: 1px solid var(--borda);
     border-radius: 14px;
-    padding: 28px 24px;
-    font-size: clamp(1.35rem, 3vw, 1.85rem);
-    font-weight: 800;
-    color: var(--unb-azul);
-    letter-spacing: 0.02em;
-    margin-bottom: 14px;
+    padding: 24px 20px;
+    box-shadow: var(--sombra-card);
 }
 
-.lp-formula-legenda {
-    color: var(--texto-suave);
+.lp-antes-card h3 {
+    font-size: 1rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: var(--texto);
+}
+
+.lp-antes-card p {
     font-size: 0.9rem;
+    color: var(--texto-suave);
+    line-height: 1.55;
+}
+
+.lp-antes-acao {
+    display: flex;
+    justify-content: center;
+    margin-top: 32px;
+}
+
+.lp-antes-cta {
+    font-weight: 700;
 }
 
 /* FAQ */
@@ -517,6 +549,10 @@
     .lp-passos {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .lp-antes-cards {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 700px) {
@@ -591,6 +627,16 @@
 
     .lp-passos {
         grid-template-columns: 1fr;
+    }
+
+    .lp-antes-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .lp-antes-cta {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
     }
 
     .lp-secao {

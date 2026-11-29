@@ -38,7 +38,7 @@
 
             <nav class="lp-nav" id="lp-nav" aria-label="Seções">
                 <a href="#como-funciona">Como funciona</a>
-                <a href="#coeficiente">Coeficiente</a>
+                <a href="#antes-de-se-inscrever">Antes de se inscrever</a>
                 <a href="#duvidas">Dúvidas</a>
             </nav>
 
@@ -103,7 +103,7 @@
                         <p>Se estiver apto, confira o resumo. Se não, você vê o motivo na hora.</p>
                     </li>
                     <li class="lp-passo" data-reveal="up" style="--reveal-delay: 240ms">
-                        <span class="lp-passo-icone" aria-hidden="true">
+                        <span class="lp-passo-icone lp-passo-icone-verde" aria-hidden="true">
                             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
                         </span>
                         <h3>4. Solicitação registrada</h3>
@@ -113,17 +113,40 @@
             </div>
         </section>
 
-        <section id="coeficiente" class="lp-secao lp-secao-alt" aria-labelledby="titulo-coef">
-            <div class="lp-secao-inner lp-coef-inner" data-reveal="up">
-                <h2 id="titulo-coef">Como o coeficiente é calculado</h2>
-                <p class="lp-secao-sub">O ranking usa uma regra automática, sem digitação manual.</p>
-
-                <div class="lp-formula" role="math" aria-label="C igual a 0,6 vezes IRA mais 0,4 vezes M">
-                    C = 0,6 × IRA + 0,4 × M
+        <section id="antes-de-se-inscrever" class="lp-secao lp-secao-alt" aria-labelledby="titulo-antes">
+            <div class="lp-secao-inner">
+                <div data-reveal="up">
+                    <h2 id="titulo-antes">Antes de se inscrever</h2>
+                    <p class="lp-secao-sub">Confira se você atende aos três requisitos. Sem eles, a candidatura não é validada.</p>
                 </div>
-                <p class="lp-formula-legenda">
-                    IRA: extraído do seu histórico &nbsp;|&nbsp; M: MM = 3 · MS = 4 · SS = 5
-                </p>
+
+                <ul class="lp-antes-cards">
+                    <li class="lp-antes-card" data-reveal="up" style="--reveal-delay: 0ms">
+                        <span class="lp-passo-icone lp-passo-icone-verde" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
+                        </span>
+                        <h3>Vínculo ativo</h3>
+                        <p>Sua matrícula precisa estar com vínculo ativo na UnB no semestre do processo.</p>
+                    </li>
+                    <li class="lp-antes-card" data-reveal="up" style="--reveal-delay: 80ms">
+                        <span class="lp-passo-icone lp-passo-icone-verde" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
+                        </span>
+                        <h3>Aprovação na disciplina</h3>
+                        <p>É preciso ter sido aprovado na disciplina que deseja monitorar.</p>
+                    </li>
+                    <li class="lp-antes-card" data-reveal="up" style="--reveal-delay: 160ms">
+                        <span class="lp-passo-icone lp-passo-icone-verde" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
+                        </span>
+                        <h3>Histórico em PDF</h3>
+                        <p>Tenha o histórico escolar exportado do SIGAA em PDF com texto legível.</p>
+                    </li>
+                </ul>
+
+                <div class="lp-antes-acao" data-reveal="up" style="--reveal-delay: 220ms">
+                    <a href="inscricao.html" class="btn btn-primario lp-antes-cta">Tenho tudo, quero me inscrever →</a>
+                </div>
             </div>
         </section>
 
