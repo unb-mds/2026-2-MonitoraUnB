@@ -17,16 +17,21 @@
 }
 
 .portal-logo {
+    display: inline-block;
     font-size: 2.75rem;
     font-weight: 800;
     letter-spacing: -1px;
     line-height: 1;
-    margin-bottom: 6px;
+    /* Barra verde sob o wordmark UnB inteiro (não só o “B”) */
+    border-bottom: 4px solid #3dba6e;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
 }
 
+/* No hero, a barra fica no wordmark — evita stub verde solto no “B” */
 .portal-logo .b-underline {
-    border-bottom: 4px solid #3dba6e;
-    padding-bottom: 2px;
+    border-bottom: none;
+    padding-bottom: 0;
 }
 
 .portal-universidade {
