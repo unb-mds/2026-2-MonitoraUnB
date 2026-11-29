@@ -85,17 +85,22 @@ select:focus-visible {
 }
 
 .brand-logo {
+    display: inline-block;
     font-size: 1.75rem;
     font-weight: 800;
     color: var(--unb-azul);
     letter-spacing: -0.5px;
     line-height: 1;
     flex-shrink: 0;
+    /* Barra verde sob o wordmark UnB inteiro */
+    border-bottom: 3px solid var(--prof-verde);
+    padding-bottom: 4px;
 }
 
-.brand-logo .b-underline {
-    border-bottom: 3px solid var(--prof-verde);
-    padding-bottom: 1px;
+/* .b-underline é só marcação no HTML — sem barra parcial no “B” */
+.b-underline {
+    border-bottom: none;
+    padding-bottom: 0;
 }
 
 .brand-divider {
