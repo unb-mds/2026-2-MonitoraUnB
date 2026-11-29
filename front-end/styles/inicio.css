@@ -1,110 +1,314 @@
-/* PÁGINA — Portal início (seleção de perfil) */
+/* PÁGINA — Landing MonitoraUnB */
 
 .pagina-inicio {
     background: #ffffff;
 }
 
-.portal-hero {
-    background: var(--unb-azul);
-    color: #ffffff;
-    text-align: center;
-    padding: 48px 5% 56px;
+/* ---------- Top bar ---------- */
+
+.lp-top {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.96);
+    border-bottom: 1px solid var(--borda);
+    backdrop-filter: blur(8px);
 }
 
-.portal-hero-inner {
-    max-width: 640px;
+.lp-top-inner {
+    max-width: 1120px;
     margin: 0 auto;
+    padding: 14px 5%;
+    display: flex;
+    align-items: center;
+    gap: 20px;
 }
 
-.portal-logo {
+.lp-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+    min-width: 0;
+    flex-shrink: 0;
+}
+
+.lp-brand-mark {
     display: inline-block;
-    font-size: 2.75rem;
+    font-size: 1.55rem;
     font-weight: 800;
-    letter-spacing: -1px;
+    color: var(--unb-azul);
+    letter-spacing: -0.5px;
     line-height: 1;
-    /* Barra verde sob o wordmark UnB inteiro (não só o “B”) */
-    border-bottom: 4px solid #3dba6e;
-    padding-bottom: 8px;
-    margin-bottom: 14px;
+    border-bottom: 3px solid var(--prof-verde);
+    padding-bottom: 3px;
 }
 
-.portal-universidade {
-    font-size: 0.78rem;
+.lp-brand-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.lp-brand-name {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--texto);
+    line-height: 1.2;
+}
+
+.lp-brand-tag {
+    font-size: 0.68rem;
     font-weight: 600;
-    letter-spacing: 0.14em;
-    opacity: 0.9;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+}
+
+.lp-nav {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-left: auto;
+}
+
+.lp-nav a {
+    color: var(--texto-suave);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 600;
+    transition: color 0.15s ease;
+}
+
+.lp-nav a:hover {
+    color: var(--unb-azul);
+}
+
+.lp-top-cta {
+    flex-shrink: 0;
+    padding: 10px 18px;
+    font-size: 0.9rem;
+}
+
+/* ---------- Hero ---------- */
+
+.lp-hero {
+    background:
+        radial-gradient(ellipse 80% 70% at 12% 20%, rgba(61, 186, 110, 0.14), transparent 55%),
+        radial-gradient(ellipse 70% 60% at 88% 80%, rgba(0, 47, 122, 0.55), transparent 50%),
+        linear-gradient(145deg, var(--unb-azul) 0%, var(--unb-azul-escuro) 100%);
+    color: #ffffff;
+    padding: 64px 5% 72px;
+    overflow: hidden;
+}
+
+.lp-hero-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+    gap: 48px;
+    align-items: center;
+}
+
+.lp-hero-copy {
+    animation: lp-rise 0.7s ease both;
+}
+
+.lp-hero-kicker {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.88;
+    margin-bottom: 18px;
+}
+
+.lp-hero-copy h1 {
+    font-size: clamp(1.85rem, 3.4vw, 2.55rem);
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+    max-width: 18ch;
+}
+
+.lp-hero-lead {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    opacity: 0.92;
+    margin-bottom: 28px;
+    max-width: 42ch;
+}
+
+.lp-hero-cta {
+    display: inline-flex;
+    align-items: center;
+    background: #ffffff;
+    color: var(--unb-azul);
+    border-color: #ffffff;
+    font-weight: 700;
+    padding: 14px 22px;
+    position: relative;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.lp-hero-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(0, 20, 60, 0.28);
+    background: #ffffff;
+    color: var(--unb-azul-escuro);
+}
+
+.lp-hero-cta::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -10px;
+    width: 48px;
+    height: 3px;
+    background: #3dba6e;
+    border-radius: 2px;
+}
+
+.lp-hero-card {
+    background: #ffffff;
+    color: var(--texto);
+    border-radius: 16px;
+    padding: 28px 26px 24px;
+    box-shadow: 0 18px 48px rgba(0, 20, 60, 0.28);
+    animation: lp-rise 0.75s ease 0.12s both;
+}
+
+.lp-hero-card-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+    margin-bottom: 6px;
+}
+
+.lp-hero-card-titulo {
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin-bottom: 18px;
+    color: var(--texto);
+}
+
+.lp-hero-checks {
+    list-style: none;
+    display: grid;
+    gap: 12px;
     margin-bottom: 22px;
 }
 
-.portal-hero h1 {
-    font-size: 1.85rem;
+.lp-hero-checks li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--borda);
+    font-size: 0.92rem;
+}
+
+.lp-hero-checks li:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.lp-hero-checks span {
+    color: var(--texto-suave);
+    font-weight: 600;
+}
+
+.lp-hero-checks strong {
+    color: var(--prof-verde);
     font-weight: 700;
-    margin-bottom: 8px;
+    text-align: right;
 }
 
-.portal-sub {
-    font-size: 1rem;
-    font-weight: 400;
-    opacity: 0.88;
+.lp-hero-checks .lp-destaque {
+    color: var(--unb-azul);
 }
 
-.portal-conteudo {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding-top: 48px;
-    padding-bottom: 48px;
-}
-
-.portal-cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 320px));
-    gap: 28px;
-    justify-content: center;
+.lp-hero-card-btn {
     width: 100%;
-    max-width: 720px;
+    justify-content: center;
 }
 
-.portal-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    text-decoration: none;
-    color: inherit;
+/* ---------- Seções ---------- */
+
+.lp-secao {
+    padding: 72px 5%;
     background: #ffffff;
-    border: 2px solid transparent;
+}
+
+.lp-secao-alt {
+    background: var(--fundo);
+}
+
+.lp-secao-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.lp-secao h2 {
+    text-align: center;
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--texto);
+    margin-bottom: 10px;
+}
+
+.lp-secao-sub {
+    text-align: center;
+    color: var(--texto-suave);
+    font-size: 1rem;
+    margin-bottom: 40px;
+}
+
+/* Passos */
+
+.lp-passos {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.lp-passo {
+    background: #ffffff;
+    border: 1px solid var(--borda);
     border-radius: 14px;
-    padding: 36px 28px 28px;
-    box-shadow: var(--sombra);
-    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    padding: 24px 20px;
+    box-shadow: var(--sombra-card);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
-.portal-card:hover {
+.lp-passo:hover {
     transform: translateY(-3px);
-    box-shadow: 0 12px 32px rgba(0, 45, 120, 0.12);
+    box-shadow: 0 12px 28px rgba(0, 45, 120, 0.1);
 }
 
-.portal-card-aluno:hover {
-    border-color: var(--unb-azul);
-}
-
-.portal-card-professor:hover {
-    border-color: var(--prof-verde);
-}
-
-.portal-card-icone {
-    width: 56px;
-    height: 56px;
-    border-radius: 12px;
+.lp-passo-icone {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 18px;
-    transition: background 0.18s ease, color 0.18s ease;
+    background: var(--unb-azul-claro);
+    color: var(--unb-azul);
+    margin-bottom: 16px;
 }
 
-.portal-card-icone svg {
+.lp-passo-icone svg {
+    width: 22px;
+    height: 22px;
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
@@ -112,79 +316,251 @@
     stroke-linejoin: round;
 }
 
-.portal-card-aluno .portal-card-icone {
-    background: var(--unb-azul-claro);
-    color: var(--unb-azul);
-}
-
-.portal-card-aluno:hover .portal-card-icone {
-    background: var(--unb-azul);
-    color: #ffffff;
-}
-
-.portal-card-professor .portal-card-icone {
-    background: var(--prof-verde-claro);
-    color: var(--prof-verde);
-}
-
-.portal-card-professor:hover .portal-card-icone {
-    background: var(--prof-verde);
-    color: #ffffff;
-}
-
-.portal-card h2 {
-    font-size: 1.2rem;
-    font-weight: 700;
-    margin-bottom: 10px;
+.lp-passo h3 {
+    font-size: 1rem;
+    font-weight: 800;
+    margin-bottom: 8px;
     color: var(--texto);
 }
 
-.portal-card p {
-    font-size: 0.92rem;
+.lp-passo p {
+    font-size: 0.9rem;
     color: var(--texto-suave);
     line-height: 1.55;
-    margin-bottom: 22px;
-    flex: 1;
 }
 
-.portal-card-cta {
-    font-size: 0.95rem;
-    font-weight: 700;
-    transition: text-decoration 0.15s ease;
+/* Coeficiente */
+
+.lp-coef-inner {
+    max-width: 720px;
+    text-align: center;
 }
 
-.portal-card-aluno .portal-card-cta {
+.lp-formula {
+    background: var(--unb-azul-claro);
+    border: 1px solid var(--unb-azul-suave);
+    border-radius: 14px;
+    padding: 28px 24px;
+    font-size: clamp(1.35rem, 3vw, 1.85rem);
+    font-weight: 800;
     color: var(--unb-azul);
+    letter-spacing: 0.02em;
+    margin-bottom: 14px;
 }
 
-.portal-card-professor .portal-card-cta {
+.lp-formula-legenda {
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+}
+
+/* FAQ */
+
+.lp-faq-inner {
+    max-width: 720px;
+}
+
+.lp-faq {
+    display: grid;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.lp-faq-item {
+    background: #ffffff;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    padding: 4px 18px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lp-faq-item[open] {
+    border-color: var(--unb-azul-suave);
+    box-shadow: var(--sombra-card);
+}
+
+.lp-faq-item summary {
+    cursor: pointer;
+    list-style: none;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--texto);
+    padding: 16px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.lp-faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.lp-faq-item summary::after {
+    content: "▸";
+    color: var(--unb-azul);
+    font-size: 0.95rem;
+    transition: transform 0.18s ease;
+}
+
+.lp-faq-item[open] summary::after {
+    transform: rotate(90deg);
+}
+
+.lp-faq-item p {
+    padding: 0 0 16px;
+    color: var(--texto-suave);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    animation: lp-faq-open 0.22s ease;
+}
+
+/* CTA final */
+
+.lp-cta-final {
+    padding: 24px 5% 72px;
+    background: #ffffff;
+}
+
+.lp-cta-final-inner {
+    max-width: 920px;
+    margin: 0 auto;
+    background:
+        radial-gradient(ellipse 60% 80% at 20% 30%, rgba(61, 186, 110, 0.12), transparent 55%),
+        linear-gradient(145deg, var(--unb-azul) 0%, var(--unb-azul-escuro) 100%);
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 48px 32px;
+    text-align: center;
+}
+
+.lp-cta-final-inner h2 {
+    font-size: 1.65rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.lp-cta-final-inner p {
+    opacity: 0.92;
+    margin-bottom: 24px;
+    font-size: 1rem;
+}
+
+.lp-cta-final-inner .lp-hero-cta::after {
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+/* Footer */
+
+.lp-rodape .lp-link-prof {
+    color: var(--texto-suave);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.lp-rodape .lp-link-prof:hover {
     color: var(--prof-verde);
 }
 
-.portal-card:hover .portal-card-cta {
-    text-decoration: underline;
+/* Motions */
+
+@keyframes lp-rise {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes lp-faq-open {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lp-hero-copy,
+    .lp-hero-card,
+    .lp-faq-item p,
+    .lp-passo,
+    .lp-hero-cta {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* ---------- Responsivo ---------- */
+
+@media (max-width: 960px) {
+    .lp-hero-inner {
+        grid-template-columns: 1fr;
+        gap: 36px;
+    }
+
+    .lp-hero-copy h1 {
+        max-width: none;
+    }
+
+    .lp-passos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 @media (max-width: 700px) {
-    .portal-hero {
-        padding: 36px 5% 40px;
+    .lp-top-inner {
+        flex-wrap: wrap;
+        padding: 12px 4%;
     }
 
-    .portal-logo {
-        font-size: 2.2rem;
+    .lp-nav {
+        order: 3;
+        width: 100%;
+        margin-left: 0;
+        justify-content: space-between;
+        gap: 10px;
+        padding-top: 4px;
     }
 
-    .portal-hero h1 {
-        font-size: 1.5rem;
+    .lp-nav a {
+        font-size: 0.85rem;
     }
 
-    .portal-cards {
+    .lp-top-cta {
+        margin-left: auto;
+        padding: 9px 14px;
+        font-size: 0.84rem;
+    }
+
+    .lp-brand-tag {
+        display: none;
+    }
+
+    .lp-hero {
+        padding: 40px 4% 48px;
+    }
+
+    .lp-passos {
         grid-template-columns: 1fr;
-        max-width: 360px;
-        gap: 18px;
     }
 
-    .portal-conteudo {
-        padding-top: 28px;
+    .lp-secao {
+        padding: 52px 4%;
+    }
+
+    .lp-cta-final {
+        padding: 8px 4% 52px;
+    }
+
+    .lp-cta-final-inner {
+        padding: 36px 22px;
     }
 }
