@@ -12,6 +12,91 @@
     text-transform: uppercase;
 }
 
+.disciplina-autocomplete {
+    position: relative;
+}
+
+#disciplina-busca {
+    padding-right: 40px;
+}
+
+.disciplina-autocomplete::after {
+    content: "▾";
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    color: var(--texto-suave);
+    pointer-events: none;
+    font-size: 0.9rem;
+}
+
+.disciplina-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    background: #ffffff;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    box-shadow: 0 16px 32px rgba(16, 24, 40, 0.12);
+    overflow: hidden;
+}
+
+.disciplina-status {
+    padding: 12px 14px 0;
+    color: var(--texto-suave);
+    font-size: 0.82rem;
+}
+
+.disciplina-opcoes {
+    list-style: none;
+    margin: 0;
+    padding: 8px;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.disciplina-aviso-final {
+    margin: 0;
+    padding: 0 14px 12px;
+    color: var(--texto-suave);
+    font-size: 0.78rem;
+}
+
+.disciplina-opcao {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    padding: 11px 12px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: inherit;
+}
+
+.disciplina-opcao:hover,
+.disciplina-opcao:focus-visible {
+    background: var(--unb-azul-claro);
+    outline: none;
+}
+
+.disciplina-opcao-codigo {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--unb-azul);
+    letter-spacing: 0.04em;
+}
+
+.disciplina-opcao-nome {
+    font-size: 0.9rem;
+    color: var(--texto);
+    line-height: 1.4;
+}
+
 .secao-divisor {
     display: flex;
     align-items: center;
@@ -216,6 +301,10 @@
 @media (max-width: 700px) {
     .form-acoes .btn {
         width: 100%;
+    }
+
+    .disciplina-dropdown {
+        max-width: 100%;
     }
 
     .upload-ok {

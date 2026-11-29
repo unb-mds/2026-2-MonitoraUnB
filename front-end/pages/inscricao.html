@@ -50,9 +50,26 @@
                 </div>
 
                 <div class="campo">
-                    <label for="disciplina">Código da disciplina que deseja ser monitor</label>
-                    <p class="dica">Informe o código da disciplina (ex.: MAT0025).</p>
-                    <input type="text" id="disciplina" name="disciplina" placeholder="ex: MAT0025" autocomplete="off" maxlength="10" required>
+                    <label for="disciplina-busca">Disciplina que deseja monitorar</label>
+                    <p class="dica">Busque por código ou nome e selecione uma disciplina do catálogo.</p>
+                    <input type="hidden" id="disciplina" name="disciplina" required>
+                    <div class="disciplina-autocomplete" id="disciplina-autocomplete">
+                        <input
+                            type="text"
+                            id="disciplina-busca"
+                            placeholder="Ex.: MAT0025 ou Cálculo"
+                            autocomplete="off"
+                            aria-autocomplete="list"
+                            aria-expanded="false"
+                            aria-controls="disciplina-opcoes"
+                            required
+                        >
+                        <div class="disciplina-dropdown" id="disciplina-dropdown" hidden>
+                            <p class="disciplina-status" id="disciplina-status">Digite para buscar disciplinas.</p>
+                            <ul class="disciplina-opcoes" id="disciplina-opcoes" role="listbox"></ul>
+                            <p class="disciplina-aviso-final" id="disciplina-aviso-final" hidden>Continue digitando para refinar os resultados.</p>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="campo">
