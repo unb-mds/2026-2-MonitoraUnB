@@ -1,6 +1,15 @@
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    status,
+)
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -14,6 +23,7 @@ from backend.schemas.inscricoes import (
     ProcessoAbertoResponse,
 )
 from backend.services.auth_service import professor_autenticado
+from backend.services.email_notifications import send_registration_confirmation
 from backend.services.inscricoes_service import (
     DisciplinaNaoEncontradaError,
     InscricaoDuplicadaError,
@@ -32,6 +42,16 @@ router = APIRouter(
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _enviar_confirmacao_inscricao(email: str, nome: str, disciplina: str) -> None:
+    """Envia o e-mail de confirmação sem afetar a inscrição já registrada."""
+    try:
+        send_registration_confirmation(email, nome, disciplina)
+    except Exception:
+        logger.exception(
+            "Não foi possível enviar o e-mail de confirmação da inscrição."
+        )
 
 
 @router.get("/processo-aberto", response_model=ProcessoAbertoResponse)
@@ -130,6 +150,7 @@ def baixar_planilha_inscricoes(
 @router.post("", response_model=InscricaoResponse)
 def criar_inscricao(
     dados: InscricaoRequest,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
 ) -> InscricaoResponse:
     try:
@@ -154,7 +175,7 @@ def criar_inscricao(
         )
 
     try:
-        registrar_inscricao(
+        inscricao = registrar_inscricao(
             db=db,
             historico=historico,
             semestre=dados.semestre,
@@ -187,6 +208,13 @@ def criar_inscricao(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Não foi possível gravar a inscrição no banco de dados.",
         ) from erro
+
+    background_tasks.add_task(
+        _enviar_confirmacao_inscricao,
+        dados.email,
+        historico.aluno,
+        inscricao.disciplina.nome,
+    )
 
     return InscricaoResponse(
         status="registrada",
