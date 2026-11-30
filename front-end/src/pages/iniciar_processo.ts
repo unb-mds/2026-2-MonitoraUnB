@@ -138,6 +138,7 @@
 
         btnIniciar.disabled = false;
         statusEl.textContent = "";
+        statusEl.dataset.estado = "idle";
 
         try {
             const res = await apiFetch("/admin/processos", { method: "GET" });
@@ -150,6 +151,7 @@
             if (aberto) {
                 btnIniciar.disabled = true;
                 statusEl.textContent = `Processo aberto: ${aberto.semestre}`;
+                statusEl.dataset.estado = "aberto";
             }
         } catch {
             // Mantém o botão habilitado caso a listagem não bloqueie a criação
@@ -251,7 +253,14 @@
             return;
         }
 
-        if (btnConfirmar) btnConfirmar.disabled = true;
+        if (btnConfirmar) {
+            btnConfirmar.disabled = true;
+            btnConfirmar.classList.add("anim-btn-loading");
+            if (!btnConfirmar.dataset.textoOriginal) {
+                btnConfirmar.dataset.textoOriginal = btnConfirmar.textContent ?? "Confirmar e abrir";
+            }
+            btnConfirmar.textContent = "Processando...";
+        }
 
         try {
             const resCriar = await apiFetch("/admin/processos", {
@@ -288,7 +297,12 @@
         } catch {
             mostrarErroModal("Falha de comunicação com o servidor ao iniciar o processo seletivo.");
         } finally {
-            if (btnConfirmar) btnConfirmar.disabled = false;
+            if (btnConfirmar) {
+                btnConfirmar.disabled = false;
+                btnConfirmar.classList.remove("anim-btn-loading");
+                btnConfirmar.textContent =
+                    btnConfirmar.dataset.textoOriginal || "Confirmar e abrir";
+            }
         }
     });
 

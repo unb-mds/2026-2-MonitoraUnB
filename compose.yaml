@@ -97,6 +97,12 @@ services:
     ports:
       - "127.0.0.1:3000:80"
 
+    # HTML/CSS/JS do host (branch atual) — evita servir cópia antiga da imagem sem --build
+    volumes:
+      - ./front-end/pages:/usr/share/nginx/html/pages:ro
+      - ./front-end/styles:/usr/share/nginx/html/styles:ro
+      - ./front-end/dist:/usr/share/nginx/html/dist:ro
+
     depends_on:
       - api
 

@@ -4,6 +4,14 @@ import {
     obterProcessoAberto,
 } from "../services/inscricao.js";
 import type { InscricaoRanking, StatusInscricao } from "../types/inscricao-ranking.js";
+import {
+    animarTrocaLista,
+    aplicarStaggerLinhas,
+    definirBotaoLoading,
+    flashBotaoOk,
+    iniciarReveals,
+    preencherSkeletonTabela,
+} from "../utils/animacoes.js";
 
 type LinhaVisivel = {
     pos: number;
@@ -18,6 +26,12 @@ const selOrdenar = document.getElementById("ordenar") as HTMLSelectElement;
 const corpo = document.getElementById("ranking-corpo") as HTMLTableSectionElement;
 const contador = document.getElementById("contador") as HTMLParagraphElement;
 const btnBaixar = document.getElementById("btn-baixar") as HTMLButtonElement;
+const rankingCard = document.querySelector(".ranking-tabela") as HTMLElement | null;
+const statTotal = document.getElementById("stat-total");
+const statPendente = document.getElementById("stat-pendente");
+const statAprovado = document.getElementById("stat-aprovado");
+const statReprovado = document.getElementById("stat-reprovado");
+const painelSubtitulo = document.getElementById("painel-subtitulo");
 
 /** Linhas que estão aparecendo agora (usadas na planilha). */
 let visiveis: LinhaVisivel[] = [];
@@ -25,7 +39,7 @@ let visiveis: LinhaVisivel[] = [];
 const ROTULOS: Record<StatusInscricao, string> = {
     pendente: "Pendente",
     aprovado: "Aprovado",
-    reprovado: "Reprovado",
+    reprovado: "Recusado",
 };
 
 function fmt(n: number): string {
@@ -76,8 +90,47 @@ function escaparHtml(valor: string): string {
     });
 }
 
-function desenhar(): void {
+function atualizarStats(lista: InscricaoRanking[]): void {
+  const pendentes = lista.filter((i) => i.status === "pendente").length;
+  const aprovados = lista.filter((i) => i.status === "aprovado").length;
+  const reprovados = lista.filter((i) => i.status === "reprovado").length;
+
+  if (statTotal) statTotal.textContent = String(lista.length);
+  if (statPendente) statPendente.textContent = String(pendentes);
+  if (statAprovado) statAprovado.textContent = String(aprovados);
+  if (statReprovado) statReprovado.textContent = String(reprovados);
+
+  if (painelSubtitulo) {
+    painelSubtitulo.textContent = selDisciplina.value
+      ? `${selDisciplina.value} — ranking filtrado`
+      : "Ranking de candidatos às monitorias";
+  }
+}
+
+function aplicarStatusNaLinha(
+    linha: HTMLTableRowElement,
+    status: StatusInscricao,
+): void {
+    linha.classList.remove("aprovado", "reprovado");
+    if (status !== "pendente") {
+        linha.classList.add(status);
+    }
+
+    const situacao = linha.querySelector(".situacao");
+    if (situacao) {
+        situacao.textContent = ROTULOS[status];
+    }
+
+    const btnAprovar = linha.querySelector<HTMLButtonElement>(".btn-aprovar");
+    const btnReprovar = linha.querySelector<HTMLButtonElement>(".btn-reprovar");
+
+    btnAprovar?.setAttribute("aria-pressed", String(status === "aprovado"));
+    btnReprovar?.setAttribute("aria-pressed", String(status === "reprovado"));
+}
+
+function desenhar(comTransicao = false): void {
     const lista = filtradas();
+    atualizarStats(lista);
 
     // posição no ranking (por IRA) dentro do filtro atual
     const posicao: Record<number, number> = {};
@@ -100,16 +153,21 @@ function desenhar(): void {
     visiveis = ordenada.map((i) => ({ pos: posicao[i.id], item: i }));
     btnBaixar.disabled = !ordenada.length;
 
+    if (comTransicao && rankingCard) {
+        animarTrocaLista(rankingCard);
+    }
+
     if (!ordenada.length) {
         corpo.innerHTML =
             '<tr><td colspan="8" class="vazio">Nenhuma inscrição encontrada.</td></tr>';
         return;
     }
 
+    // Aprovar/Recusar: só atualizam estado local (mock). Sem endpoint de persistência.
     corpo.innerHTML = ordenada
         .map(
-            (i) =>
-                `<tr class="${i.status === "pendente" ? "" : i.status}" data-id="${i.id}">` +
+            (i, indice) =>
+                `<tr class="${i.status === "pendente" ? "" : i.status}${indice === 0 ? " anim-linha-topo" : ""}" data-id="${i.id}">` +
                 `<td>${posicao[i.id]}</td>` +
                 `<td>${escaparHtml(i.nome)}</td>` +
                 `<td>${escaparHtml(i.disciplina)}</td>` +
@@ -119,17 +177,21 @@ function desenhar(): void {
                 `<td><span class="situacao">${ROTULOS[i.status]}</span></td>` +
                 `<td><div class="botoes-acao">` +
                 `<button type="button" class="btn-acao btn-aprovar" data-acao="aprovado" aria-pressed="${i.status === "aprovado"}">Aprovar</button>` +
-                `<button type="button" class="btn-acao btn-reprovar" data-acao="reprovado" aria-pressed="${i.status === "reprovado"}">Reprovar</button>` +
+                `<button type="button" class="btn-acao btn-reprovar" data-acao="reprovado" aria-pressed="${i.status === "reprovado"}">Recusar</button>` +
                 `</div></td>` +
                 `</tr>`,
         )
         .join("");
+
+    aplicarStaggerLinhas(corpo.querySelectorAll("tr"));
 }
 
 async function baixarPlanilha(): Promise<void> {
     if (!visiveis.length || !semestreAtual) return;
 
-    btnBaixar.disabled = true;
+    const textoOriginal = btnBaixar.textContent ?? "↓ Baixar planilha";
+    definirBotaoLoading(btnBaixar, true, "Baixando...");
+
     try {
         const disciplina = selDisciplina.value || undefined;
         const blob = await baixarPlanilhaInscricoes(semestreAtual, disciplina);
@@ -151,12 +213,18 @@ async function baixarPlanilha(): Promise<void> {
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
+
+        definirBotaoLoading(btnBaixar, false);
+        btnBaixar.textContent = textoOriginal;
+        btnBaixar.disabled = !visiveis.length;
+        flashBotaoOk(btnBaixar);
     } catch (erro) {
         const mensagem = erro instanceof Error
             ? erro.message
             : "Não foi possível baixar a planilha.";
         alert(mensagem);
-    } finally {
+        definirBotaoLoading(btnBaixar, false);
+        btnBaixar.textContent = textoOriginal;
         btnBaixar.disabled = !visiveis.length;
     }
 }
@@ -181,6 +249,7 @@ function exibirErroCarregamento(mensagem: string): void {
 async function carregarInscricoes(): Promise<void> {
     contador.textContent = "Carregando inscrições...";
     btnBaixar.disabled = true;
+    preencherSkeletonTabela(corpo, 8, 6);
 
     try {
         const { semestre } = await obterProcessoAberto();
@@ -188,7 +257,7 @@ async function carregarInscricoes(): Promise<void> {
         inscricoes.length = 0;
         inscricoes.push(...await listarInscricoes(semestre));
         preencherDisciplinas();
-        desenhar();
+        desenhar(true);
     } catch (erro) {
         const mensagem = erro instanceof Error
             ? erro.message
@@ -197,9 +266,9 @@ async function carregarInscricoes(): Promise<void> {
     }
 }
 
-selDisciplina.addEventListener("change", desenhar);
+selDisciplina.addEventListener("change", () => desenhar(true));
 btnBaixar.addEventListener("click", baixarPlanilha);
-selOrdenar.addEventListener("change", desenhar);
+selOrdenar.addEventListener("change", () => desenhar(true));
 
 corpo.addEventListener("click", (e) => {
     const alvo = e.target;
@@ -215,10 +284,13 @@ corpo.addEventListener("click", (e) => {
     const acao = botao.dataset.acao;
     if (!ehStatusInscricao(acao)) return;
 
-    inscricoes.forEach((i) => {
-        if (i.id === id) i.status = acao;
-    });
-    desenhar();
+    const inscricao = inscricoes.find((i) => i.id === id);
+    if (!inscricao || inscricao.status === acao) return;
+
+    inscricao.status = acao;
+    aplicarStatusNaLinha(linha, acao);
+    atualizarStats(filtradas());
 });
 
+iniciarReveals();
 void carregarInscricoes();

@@ -3,6 +3,12 @@ import type { InscricaoRanking } from "../types/inscricao-ranking.js";
 
 const API_BASE = "/api";
 
+export type DisciplinaCatalogo = {
+    id: number;
+    codigo: string;
+    nome: string;
+};
+
 async function obterDetalheErro(resposta: Response, padrao: string): Promise<string> {
     try {
         const erro = await resposta.json() as { detail?: unknown };
@@ -77,6 +83,45 @@ export async function obterProcessoAberto(): Promise<{ semestre: string }> {
     }
 
     return await resposta.json() as { semestre: string };
+}
+
+export async function buscarDisciplinasCatalogo(termo: string): Promise<DisciplinaCatalogo[]> {
+    const consulta = termo.trim();
+
+    const porNome = new URL(`${API_BASE}/disciplinas`, window.location.origin);
+    porNome.searchParams.set("page", "1");
+    porNome.searchParams.set("per_page", "12");
+    if (consulta) {
+        porNome.searchParams.set("nome", consulta);
+    }
+
+    const respostaPorNome = await fetch(porNome);
+    if (!respostaPorNome.ok) {
+        throw new Error(await obterDetalheErro(respostaPorNome, "Não foi possível carregar as disciplinas."));
+    }
+
+    const dadosPorNome = await respostaPorNome.json() as { items?: unknown };
+    const itensPorNome = Array.isArray(dadosPorNome.items) ? dadosPorNome.items : [];
+    const disciplinasPorNome = itensPorNome as DisciplinaCatalogo[];
+
+    if (disciplinasPorNome.length > 0 || !consulta) {
+        return disciplinasPorNome;
+    }
+
+    const porCodigo = new URL(`${API_BASE}/disciplinas`, window.location.origin);
+    porCodigo.searchParams.set("page", "1");
+    porCodigo.searchParams.set("per_page", "12");
+    porCodigo.searchParams.set("codigo", consulta.toUpperCase());
+
+    const respostaPorCodigo = await fetch(porCodigo);
+    if (!respostaPorCodigo.ok) {
+        throw new Error(await obterDetalheErro(respostaPorCodigo, "Não foi possível carregar as disciplinas."));
+    }
+
+    const dadosPorCodigo = await respostaPorCodigo.json() as { items?: unknown };
+    return Array.isArray(dadosPorCodigo.items)
+        ? dadosPorCodigo.items as DisciplinaCatalogo[]
+        : [];
 }
 
 
