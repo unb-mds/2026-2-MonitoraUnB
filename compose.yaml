@@ -64,6 +64,8 @@ services:
       # E-mail do presidente da comissão (destino da planilha de inscritos)
       COMISSAO_EMAIL: ${COMISSAO_EMAIL:-}
 
+    
+
       
       PROFESSOR_USERNAME: ${PROFESSOR_USERNAME:-professor}
       PROFESSOR_PASSWORD_HASH: ${PROFESSOR_PASSWORD_HASH:?Defina PROFESSOR_PASSWORD_HASH no .env}
