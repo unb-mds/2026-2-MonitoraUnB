@@ -8,6 +8,7 @@ from sqlalchemy import (
     Column,
     Date,
     DateTime,
+    Float,
     ForeignKey,
     Index,
     Integer,
@@ -58,6 +59,15 @@ turma_professores = Table(
     ),
 )
 
+Index(
+    "idx_disciplina_professores_professor",
+    disciplina_professores.c.professor_id,
+)
+Index(
+    "idx_turma_professores_professor",
+    turma_professores.c.professor_id,
+)
+
 
 class Departamento(Base):
     """Unidade acadêmica / departamento da UnB."""
@@ -94,6 +104,11 @@ class Disciplina(Base):
     co_requisitos = Column(Text, nullable=True, comment="Expressão de co-requisitos")
     equivalencias = Column(Text, nullable=True, comment="Expressão de equivalências")
     ementa = Column(Text, nullable=True, comment="Ementa oficial do componente")
+    detalhes_consultados_em = Column(
+        DateTime,
+        nullable=True,
+        comment="Data da última consulta de ementa/equivalências no SIGAA",
+    )
     departamento_id = Column(Integer, ForeignKey("departamentos.id"), nullable=True)
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
@@ -113,6 +128,7 @@ class Disciplina(Base):
     __table_args__ = (
         UniqueConstraint("codigo", name="disciplina_codigo_key"),
         Index("idx_disciplina_nome", "nome"),
+        Index("idx_disciplina_departamento_id", "departamento_id"),
     )
 
     def __repr__(self):
@@ -142,7 +158,10 @@ class Professor(Base):
         back_populates="professores",
     )
 
-    __table_args__ = (UniqueConstraint("nome", name="uq_professor_nome"),)
+    __table_args__ = (
+        UniqueConstraint("nome", name="uq_professor_nome"),
+        Index("idx_professor_departamento_id", "departamento_id"),
+    )
 
 
 class Turma(Base):
@@ -327,12 +346,22 @@ class ScrapingLog(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     departamento_sigaa_id = Column(Integer, nullable=True)
     nivel = Column(String(50), nullable=True)
-    status = Column(String(20), nullable=False, comment="SUCCESS, ERROR, RUNNING")
+    status = Column(String(20), nullable=False, comment="SUCCESS, PARTIAL, ERROR, RUNNING")
     disciplinas_encontradas = Column(Integer, default=0)
     disciplinas_novas = Column(Integer, default=0)
     disciplinas_atualizadas = Column(Integer, default=0)
     professores_encontrados = Column(Integer, default=0)
     turmas_encontradas = Column(Integer, default=0)
+    departamentos_esperados = Column(Integer, default=0)
+    departamentos_concluidos = Column(Integer, default=0)
+    departamentos_com_erro = Column(Integer, default=0)
+    requisicoes_http = Column(Integer, default=0)
+    tentativas_retry = Column(Integer, default=0)
+    duracao_total_s = Column(Float, nullable=True)
+    tempo_http_s = Column(Float, nullable=True)
+    tempo_parsing_s = Column(Float, nullable=True)
+    tempo_persistencia_s = Column(Float, nullable=True)
+    detalhes_execucao = Column(Text, nullable=True)
     mensagem = Column(Text, nullable=True)
     started_at = Column(DateTime, server_default=func.now())
     finished_at = Column(DateTime, nullable=True)

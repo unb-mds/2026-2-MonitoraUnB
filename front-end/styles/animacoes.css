@@ -1,0 +1,215 @@
+/* ==================================================
+   Animações compartilhadas — só opacity / transform
+================================================== */
+
+[data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition:
+        opacity 0.55s ease,
+        transform 0.55s ease;
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+}
+
+[data-reveal="left"] {
+    transform: translate3d(-18px, 0, 0);
+}
+
+[data-reveal="right"] {
+    transform: translate3d(18px, 0, 0);
+}
+
+[data-reveal="up"] {
+    transform: translate3d(0, 18px, 0);
+}
+
+[data-reveal].is-revealed {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+/* Se o JS de reveal não carregar (ex.: dist/ 404), o conteúdo não pode ficar invisível. */
+@keyframes anim-reveal-fallback {
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+[data-reveal]:not(.is-revealed) {
+    animation: anim-reveal-fallback 0.01s linear 1.2s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-reveal] {
+        opacity: 1;
+        transform: none;
+        transition: none;
+        animation: none;
+        will-change: auto;
+    }
+}
+
+.anim-stepper .bolinha,
+.anim-stepper .rotulo {
+    transition: transform 0.25s ease, opacity 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+.anim-stepper .ativa .bolinha,
+.anim-stepper .feita .bolinha {
+    animation: stepper-pop 0.45s ease both;
+}
+
+.anim-fade-in {
+    animation: fade-soft 0.25s ease both;
+}
+
+.anim-shake {
+    animation: shake-x 0.35s ease both;
+}
+
+.anim-pop {
+    animation: pop-soft 0.45s ease both;
+}
+
+@keyframes stepper-pop {
+    0% {
+        transform: scale(0.9);
+        opacity: 0.7;
+    }
+    70% {
+        transform: scale(1.06);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes fade-soft {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 6px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes shake-x {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(3px); }
+}
+
+@keyframes pop-soft {
+    0% {
+        transform: scale(0.84);
+        opacity: 0.65;
+    }
+    65% {
+        transform: scale(1.06);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.anim-btn-loading {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.92;
+}
+
+.anim-btn-loading::after {
+    content: "";
+    display: inline-block;
+    width: 0.85em;
+    height: 0.85em;
+    margin-left: 0.55em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    vertical-align: -0.1em;
+    animation: spin-soft 0.7s linear infinite;
+}
+
+.anim-btn-ok::after {
+    content: "✓";
+    display: inline-block;
+    margin-left: 0.45em;
+    animation: pop-soft 0.35s ease both;
+}
+
+.anim-linha-stagger {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    animation: fade-soft 0.35s ease both;
+    animation-delay: var(--stagger-delay, 0ms);
+}
+
+.anim-linha-topo {
+    box-shadow: inset 3px 0 0 var(--prof-verde);
+    background: rgba(29, 112, 68, 0.04);
+}
+
+.anim-lista-fade {
+    animation: fade-soft 0.28s ease both;
+}
+
+.anim-status {
+    transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+}
+
+.anim-skeleton-linha td {
+    padding: 14px 12px;
+}
+
+.anim-skeleton {
+    display: block;
+    height: 0.85em;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #edf1f4 0%, #f7fafc 45%, #edf1f4 100%);
+    background-size: 200% 100%;
+    animation: skeleton-shine 1.1s ease-in-out infinite;
+}
+
+@keyframes spin-soft {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes skeleton-shine {
+    0% { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .anim-stepper .ativa .bolinha,
+    .anim-stepper .feita .bolinha,
+    .anim-fade-in,
+    .anim-shake,
+    .anim-pop,
+    .anim-btn-loading::after,
+    .anim-btn-ok::after,
+    .anim-linha-stagger,
+    .anim-lista-fade,
+    .anim-skeleton {
+        animation: none !important;
+    }
+
+    .anim-linha-stagger {
+        opacity: 1;
+        transform: none;
+    }
+
+    .anim-btn-loading::after {
+        content: none;
+    }
+}

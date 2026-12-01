@@ -3,8 +3,16 @@ Schemas da API de consulta e sincronização dos dados do SIGAA.
 """
 
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_validator
+
+
+def _none_to_zero(value: int | None) -> int:
+    return 0 if value is None else value
+
+
+ZeroInt = Annotated[int, BeforeValidator(_none_to_zero)]
 
 
 class SchemaORM(BaseModel):
@@ -66,6 +74,7 @@ class DisciplinaResponse(SchemaORM):
     co_requisitos: str | None = None
     equivalencias: str | None = None
     ementa: str | None = None
+    detalhes_consultados_em: datetime | None = None
     professores: list[ProfessorResponse] = Field(default_factory=list)
     created_at: datetime | None = None
     updated_at: datetime | None = None
@@ -116,11 +125,21 @@ class ScrapingLogResponse(SchemaORM):
     departamento_sigaa_id: int | None = None
     nivel: str | None = None
     status: str
-    disciplinas_encontradas: int = 0
-    disciplinas_novas: int = 0
-    disciplinas_atualizadas: int = 0
-    professores_encontrados: int = 0
-    turmas_encontradas: int = 0
+    disciplinas_encontradas: ZeroInt = 0
+    disciplinas_novas: ZeroInt = 0
+    disciplinas_atualizadas: ZeroInt = 0
+    professores_encontrados: ZeroInt = 0
+    turmas_encontradas: ZeroInt = 0
+    departamentos_esperados: ZeroInt = 0
+    departamentos_concluidos: ZeroInt = 0
+    departamentos_com_erro: ZeroInt = 0
+    requisicoes_http: ZeroInt = 0
+    tentativas_retry: ZeroInt = 0
+    duracao_total_s: float | None = None
+    tempo_http_s: float | None = None
+    tempo_parsing_s: float | None = None
+    tempo_persistencia_s: float | None = None
+    detalhes_execucao: str | None = None
     mensagem: str | None = None
     started_at: datetime | None = None
     finished_at: datetime | None = None

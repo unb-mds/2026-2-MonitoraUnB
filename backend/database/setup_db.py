@@ -90,9 +90,23 @@ def criar_tabelas():
     # Garantir colunas novas nas tabelas existentes (migrações retrocompatíveis)
     from sqlalchemy import text
     with engine.connect() as conn:
-        for col in ["professores_encontrados", "turmas_encontradas"]:
+        colunas_scraping_logs = [
+            ("professores_encontrados", "INTEGER DEFAULT 0"),
+            ("turmas_encontradas", "INTEGER DEFAULT 0"),
+            ("departamentos_esperados", "INTEGER DEFAULT 0"),
+            ("departamentos_concluidos", "INTEGER DEFAULT 0"),
+            ("departamentos_com_erro", "INTEGER DEFAULT 0"),
+            ("requisicoes_http", "INTEGER DEFAULT 0"),
+            ("tentativas_retry", "INTEGER DEFAULT 0"),
+            ("duracao_total_s", "DOUBLE PRECISION"),
+            ("tempo_http_s", "DOUBLE PRECISION"),
+            ("tempo_parsing_s", "DOUBLE PRECISION"),
+            ("tempo_persistencia_s", "DOUBLE PRECISION"),
+            ("detalhes_execucao", "TEXT"),
+        ]
+        for col, tipo in colunas_scraping_logs:
             try:
-                conn.execute(text(f"ALTER TABLE scraping_logs ADD COLUMN {col} INTEGER DEFAULT 0"))
+                conn.execute(text(f"ALTER TABLE scraping_logs ADD COLUMN IF NOT EXISTS {col} {tipo}"))
                 conn.commit()
             except Exception:
                 conn.rollback()
@@ -106,12 +120,26 @@ def criar_tabelas():
             ("co_requisitos", "TEXT"),
             ("equivalencias", "TEXT"),
             ("ementa", "TEXT"),
+            ("detalhes_consultados_em", "TIMESTAMP"),
             ("created_at", "TIMESTAMP DEFAULT CURRENT_TIMESTAMP"),
             ("updated_at", "TIMESTAMP DEFAULT CURRENT_TIMESTAMP"),
         ]
         for col, tipo in colunas_disciplina:
             try:
-                conn.execute(text(f"ALTER TABLE disciplina ADD COLUMN {col} {tipo}"))
+                conn.execute(text(f"ALTER TABLE disciplina ADD COLUMN IF NOT EXISTS {col} {tipo}"))
+                conn.commit()
+            except Exception:
+                conn.rollback()
+
+        indices = [
+            "CREATE INDEX IF NOT EXISTS idx_disciplina_departamento_id ON disciplina (departamento_id)",
+            "CREATE INDEX IF NOT EXISTS idx_professor_departamento_id ON professores (departamento_id)",
+            "CREATE INDEX IF NOT EXISTS idx_disciplina_professores_professor ON disciplina_professores (professor_id)",
+            "CREATE INDEX IF NOT EXISTS idx_turma_professores_professor ON turma_professores (professor_id)",
+        ]
+        for idx_sql in indices:
+            try:
+                conn.execute(text(idx_sql))
                 conn.commit()
             except Exception:
                 conn.rollback()
