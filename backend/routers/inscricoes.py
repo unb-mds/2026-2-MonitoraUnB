@@ -1,7 +1,8 @@
 import logging
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
-from pydantic import ValidationError
+from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -14,6 +15,7 @@ from backend.schemas.inscricoes import (
     ProcessoAbertoResponse,
 )
 from backend.services.auth_service import professor_autenticado
+from backend.services.email_notifications import send_selection_result
 from backend.services.inscricoes_service import (
     DisciplinaNaoEncontradaError,
     InscricaoDuplicadaError,
@@ -25,6 +27,11 @@ from backend.services.inscricoes_service import (
     obter_processo_aberto as obter_processo_aberto_service,
     registrar_inscricao,
 )
+from backend.services.resultados_service import (
+    InscricaoNaoEncontradaError,
+    marcar_email_enviado,
+    registrar_resultado as registrar_resultado_service,
+)
 
 router = APIRouter(
     prefix="/inscricoes",
@@ -32,6 +39,17 @@ router = APIRouter(
 )
 
 logger = logging.getLogger(__name__)
+
+
+class ResultadoRequest(BaseModel):
+    decisao: Literal["APROVADO", "REPROVADO"]
+    modalidade: str | None = Field(default=None, max_length=20)
+
+
+class ResultadoResponse(BaseModel):
+    id_inscricao: int
+    decisao: str
+    email_enviado: bool
 
 
 @router.get("/processo-aberto", response_model=ProcessoAbertoResponse)
@@ -192,4 +210,55 @@ def criar_inscricao(
         status="registrada",
         mensagem="Inscrição registrada com sucesso.",
         coeficiente_candidatura=historico.coeficiente_candidatura,
+    )
+
+
+@router.post("/{id_inscricao}/resultado", response_model=ResultadoResponse)
+def registrar_resultado_inscricao(
+    id_inscricao: int,
+    dados: ResultadoRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> ResultadoResponse:
+    if not professor_autenticado(request.session):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="É necessário autenticar como professor para registrar o resultado.",
+        )
+
+    try:
+        resultado, inscricao = registrar_resultado_service(
+            db, id_inscricao, dados.decisao, dados.modalidade
+        )
+    except InscricaoNaoEncontradaError as erro:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Inscrição não encontrada.",
+        ) from erro
+    except SQLAlchemyError as erro:
+        db.rollback()
+        logger.exception("Erro ao gravar o resultado da inscrição.")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Não foi possível gravar o resultado no banco de dados.",
+        ) from erro
+
+    email_enviado = False
+    try:
+        send_selection_result(
+            inscricao.aluno.email,
+            inscricao.aluno.nome,
+            inscricao.disciplina.nome,
+            dados.decisao == "APROVADO",
+        )
+        marcar_email_enviado(db, resultado)
+        email_enviado = True
+    except Exception:
+        db.rollback()
+        logger.exception("Não foi possível enviar o e-mail de resultado.")
+
+    return ResultadoResponse(
+        id_inscricao=id_inscricao,
+        decisao=dados.decisao,
+        email_enviado=email_enviado,
     )

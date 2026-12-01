@@ -2,6 +2,8 @@ import {
     baixarPlanilhaInscricoes,
     listarInscricoes,
     obterProcessoAberto,
+    registrarResultadoInscricao,
+    type DecisaoResultado,
 } from "../services/inscricao.js";
 import type { InscricaoRanking, StatusInscricao } from "../types/inscricao-ranking.js";
 import {
@@ -163,7 +165,6 @@ function desenhar(comTransicao = false): void {
         return;
     }
 
-    // Aprovar/Recusar: só atualizam estado local (mock). Sem endpoint de persistência.
     corpo.innerHTML = ordenada
         .map(
             (i, indice) =>
@@ -270,6 +271,12 @@ selDisciplina.addEventListener("change", () => desenhar(true));
 btnBaixar.addEventListener("click", baixarPlanilha);
 selOrdenar.addEventListener("change", () => desenhar(true));
 
+function statusParaDecisao(status: StatusInscricao): DecisaoResultado | null {
+    if (status === "aprovado") return "APROVADO";
+    if (status === "reprovado") return "REPROVADO";
+    return null;
+}
+
 corpo.addEventListener("click", (e) => {
     const alvo = e.target;
     if (!(alvo instanceof Element)) return;
@@ -287,9 +294,31 @@ corpo.addEventListener("click", (e) => {
     const inscricao = inscricoes.find((i) => i.id === id);
     if (!inscricao || inscricao.status === acao) return;
 
-    inscricao.status = acao;
-    aplicarStatusNaLinha(linha, acao);
-    atualizarStats(filtradas());
+    const decisao = statusParaDecisao(acao);
+    if (!decisao) return;
+
+    const botoes = linha.querySelectorAll<HTMLButtonElement>(".btn-acao");
+    botoes.forEach((b) => {
+        b.disabled = true;
+    });
+
+    void (async () => {
+        try {
+            await registrarResultadoInscricao(id, decisao);
+            inscricao.status = acao;
+            aplicarStatusNaLinha(linha, acao);
+            atualizarStats(filtradas());
+        } catch (erro) {
+            const mensagem = erro instanceof Error
+                ? erro.message
+                : "Não foi possível registrar o resultado da inscrição.";
+            alert(mensagem);
+        } finally {
+            botoes.forEach((b) => {
+                b.disabled = false;
+            });
+        }
+    })();
 });
 
 iniciarReveals();

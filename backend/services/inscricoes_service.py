@@ -2,6 +2,9 @@
 Assinatura temporária dos dados acadêmicos já validados pelo histórico.
 """
 
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
 from backend.services.spreadsheet_service import generate_spreadsheet
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from sqlalchemy import String, case, literal
@@ -17,6 +20,20 @@ from backend.database.models import (
     Resultado,
 )
 from backend.schemas.inscricoes import DadosHistoricoAssinados
+
+FUSO_BRASILIA = ZoneInfo("America/Sao_Paulo")
+
+
+def _formatar_data_inscricao_brasilia(data_inscricao: datetime | None) -> str:
+    """Formata a data da inscrição no fuso America/Sao_Paulo."""
+    if data_inscricao is None:
+        return ""
+
+    if data_inscricao.tzinfo is None:
+        data_inscricao = data_inscricao.replace(tzinfo=timezone.utc)
+
+    return data_inscricao.astimezone(FUSO_BRASILIA).strftime("%d/%m/%Y %H:%M")
+
 
 TEMPO_MAXIMO_TOKEN_SEGUNDOS = 15 * 60
 TOKEN_SALT = "monitoraunb-validacao-historico"
@@ -296,7 +313,7 @@ def gerar_planilha_inscricoes(
             float(linha.coeficiente),
             ROTULOS_STATUS_PLANILHA.get(linha.status, "Pendente"),
             linha.modalidade or "",
-            linha.data_inscricao.strftime("%d/%m/%Y %H:%M") if linha.data_inscricao else "",
+            _formatar_data_inscricao_brasilia(linha.data_inscricao),
         ]
         for indice, linha in enumerate(linhas, start=1)
     ]

@@ -171,3 +171,37 @@ export async function baixarPlanilhaInscricoes(
 
     return await resposta.blob();
 }
+
+export type DecisaoResultado = "APROVADO" | "REPROVADO";
+
+/** Persiste a decisão (aprovar/recusar) de uma inscrição no ranking. */
+export async function registrarResultadoInscricao(
+    idInscricao: number,
+    decisao: DecisaoResultado,
+    modalidade?: string | null,
+): Promise<{ id_inscricao: number; decisao: string; email_enviado: boolean }> {
+    const resposta = await fetch(`${API_BASE}/inscricoes/${idInscricao}/resultado`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            decisao,
+            modalidade: modalidade ?? null,
+        }),
+    });
+
+    if (!resposta.ok) {
+        throw new Error(
+            await obterDetalheErro(
+                resposta,
+                "Não foi possível registrar o resultado da inscrição.",
+            ),
+        );
+    }
+
+    return await resposta.json() as {
+        id_inscricao: number;
+        decisao: string;
+        email_enviado: boolean;
+    };
+}
