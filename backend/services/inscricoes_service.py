@@ -103,6 +103,7 @@ def registrar_inscricao(
     historico: DadosHistoricoAssinados,
     semestre: str,
     email: str,
+    declaracao_sem_outra_bolsa: bool = False,
 ) -> Inscricao:
     """Localiza os registros relacionados e persiste a inscrição validada."""
     codigo_disciplina = historico.disciplina.codigo.strip().upper()
@@ -158,6 +159,7 @@ def registrar_inscricao(
         ira=historico.ira,
         mencao=historico.disciplina.mencao.strip().upper(),
         coeficiente=historico.coeficiente_candidatura,
+        declaracao_sem_outra_bolsa=declaracao_sem_outra_bolsa,
     )
     db.add(inscricao)
 
@@ -269,6 +271,7 @@ def gerar_planilha_inscricoes(
             Inscricao.coeficiente.label("coeficiente"),
             situacao,
             Resultado.modalidade.label("modalidade"),
+            Inscricao.declaracao_sem_outra_bolsa.label("declaracao_sem_outra_bolsa"),
             Inscricao.data_inscricao.label("data_inscricao"),
         )
         .join(Aluno, Inscricao.id_aluno == Aluno.id_aluno)
@@ -297,6 +300,7 @@ def gerar_planilha_inscricoes(
         "Coeficiente",
         "Situação",
         "Modalidade",
+        "Sem outra bolsa",
         "Data da inscrição",
     ]
 
@@ -313,6 +317,7 @@ def gerar_planilha_inscricoes(
             float(linha.coeficiente),
             ROTULOS_STATUS_PLANILHA.get(linha.status, "Pendente"),
             linha.modalidade or "",
+            "Sim" if linha.declaracao_sem_outra_bolsa else "Não",
             _formatar_data_inscricao_brasilia(linha.data_inscricao),
         ]
         for indice, linha in enumerate(linhas, start=1)

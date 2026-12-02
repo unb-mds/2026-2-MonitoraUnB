@@ -205,3 +205,36 @@ export async function registrarResultadoInscricao(
         email_enviado: boolean;
     };
 }
+
+export type NotificarAprovadosResponse = {
+    total_pendentes: number;
+    enviados: number;
+    falhas: number;
+};
+
+/** Envia e-mail de aprovação em lote aos candidatos aprovados ainda não notificados. */
+export async function notificarAprovados(
+    semestre: string,
+    disciplina?: string,
+): Promise<NotificarAprovadosResponse> {
+    const resposta = await fetch(`${API_BASE}/inscricoes/notificar-aprovados`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            semestre,
+            disciplina: disciplina ?? null,
+        }),
+    });
+
+    if (!resposta.ok) {
+        throw new Error(
+            await obterDetalheErro(
+                resposta,
+                "Não foi possível enviar os e-mails aos aprovados.",
+            ),
+        );
+    }
+
+    return await resposta.json() as NotificarAprovadosResponse;
+}

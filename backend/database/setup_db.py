@@ -131,6 +131,16 @@ def criar_tabelas():
             except Exception:
                 conn.rollback()
 
+        colunas_inscricao = [
+            ("declaracao_sem_outra_bolsa", "BOOLEAN NOT NULL DEFAULT TRUE"),
+        ]
+        for col, tipo in colunas_inscricao:
+            try:
+                conn.execute(text(f"ALTER TABLE inscricao ADD COLUMN IF NOT EXISTS {col} {tipo}"))
+                conn.commit()
+            except Exception:
+                conn.rollback()
+
         indices = [
             "CREATE INDEX IF NOT EXISTS idx_disciplina_departamento_id ON disciplina (departamento_id)",
             "CREATE INDEX IF NOT EXISTS idx_professor_departamento_id ON professores (departamento_id)",

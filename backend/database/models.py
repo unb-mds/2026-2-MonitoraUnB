@@ -292,6 +292,12 @@ class Inscricao(Base):
     ira = Column(Numeric(4, 2), nullable=False)
     mencao = Column(String(2), nullable=False)
     coeficiente = Column(Numeric(4, 2), nullable=False)
+    declaracao_sem_outra_bolsa = Column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default=text("false"),
+    )
     data_inscricao = Column(
         DateTime,
         nullable=False,

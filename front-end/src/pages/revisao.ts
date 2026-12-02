@@ -66,22 +66,16 @@ function iniciar(): void {
   definirTexto("semestre", dados.semestre);
   definirTexto("disciplina", `${dados.disciplina} — ${dados.disciplinaNome}`);
   definirTexto("professor", dados.professor || "Não informado");
+  definirTexto("sem-outra-bolsa", dados.declaracaoSemOutraBolsa ? "Sim" : "Não");
   definirTexto("ira", formatarIra(dados.ira));
   animarNumero("coeficiente", dados.coeficienteCandidatura);
 
   const botaoEnviar = document.getElementById("enviar");
-  const checkbox = document.getElementById("confirmo-dados");
   if (!(botaoEnviar instanceof HTMLAnchorElement)) return;
 
   botaoEnviar.addEventListener("click", async (evento) => {
     evento.preventDefault();
     if (botaoEnviar.getAttribute("aria-disabled") === "true") return;
-
-    if (checkbox instanceof HTMLInputElement && !checkbox.checked) {
-      definirStatus("Confirme os dados antes de enviar.", "erro");
-      checkbox.focus();
-      return;
-    }
 
     botaoEnviar.setAttribute("aria-disabled", "true");
     botaoEnviar.textContent = "Enviando...";

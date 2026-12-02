@@ -1,6 +1,7 @@
 import {
     baixarPlanilhaInscricoes,
     listarInscricoes,
+    notificarAprovados,
     obterProcessoAberto,
     registrarResultadoInscricao,
     type DecisaoResultado,
@@ -28,6 +29,7 @@ const selOrdenar = document.getElementById("ordenar") as HTMLSelectElement;
 const corpo = document.getElementById("ranking-corpo") as HTMLTableSectionElement;
 const contador = document.getElementById("contador") as HTMLParagraphElement;
 const btnBaixar = document.getElementById("btn-baixar") as HTMLButtonElement;
+const btnEmail = document.getElementById("btn-email") as HTMLButtonElement;
 const rankingCard = document.querySelector(".ranking-tabela") as HTMLElement | null;
 const statTotal = document.getElementById("stat-total");
 const statPendente = document.getElementById("stat-pendente");
@@ -37,6 +39,7 @@ const painelSubtitulo = document.getElementById("painel-subtitulo");
 
 /** Linhas que estão aparecendo agora (usadas na planilha). */
 let visiveis: LinhaVisivel[] = [];
+let enviandoEmails = false;
 
 const ROTULOS: Record<StatusInscricao, string> = {
     pendente: "Pendente",
@@ -92,6 +95,15 @@ function escaparHtml(valor: string): string {
     });
 }
 
+function atualizarBotaoEmail(lista: InscricaoRanking[]): void {
+  if (enviandoEmails) {
+    btnEmail.disabled = true;
+    return;
+  }
+  const haAprovados = lista.some((i) => i.status === "aprovado");
+  btnEmail.disabled = !semestreAtual || !haAprovados;
+}
+
 function atualizarStats(lista: InscricaoRanking[]): void {
   const pendentes = lista.filter((i) => i.status === "pendente").length;
   const aprovados = lista.filter((i) => i.status === "aprovado").length;
@@ -107,6 +119,8 @@ function atualizarStats(lista: InscricaoRanking[]): void {
       ? `${selDisciplina.value} — ranking filtrado`
       : "Ranking de candidatos às monitorias";
   }
+
+  atualizarBotaoEmail(lista);
 }
 
 function aplicarStatusNaLinha(
@@ -230,6 +244,55 @@ async function baixarPlanilha(): Promise<void> {
     }
 }
 
+async function enviarEmailAprovados(): Promise<void> {
+    const listaAtual = filtradas();
+    const totalAprovados = listaAtual.filter((i) => i.status === "aprovado").length;
+    if (!semestreAtual || totalAprovados === 0 || enviandoEmails) return;
+
+    const disciplina = selDisciplina.value || undefined;
+    const escopo = disciplina
+        ? `da disciplina "${disciplina}"`
+        : "de todas as disciplinas";
+    const confirmou = confirm(
+        `Enviar e-mail de aprovação para os candidatos aprovados ${escopo} que ainda não foram notificados?`,
+    );
+    if (!confirmou) return;
+
+    const textoOriginal = btnEmail.textContent ?? "✉ Enviar e-mail aos aprovados";
+    enviandoEmails = true;
+    definirBotaoLoading(btnEmail, true, "Enviando...");
+
+    try {
+        const resultado = await notificarAprovados(semestreAtual, disciplina);
+
+        definirBotaoLoading(btnEmail, false);
+        btnEmail.textContent = textoOriginal;
+
+        if (resultado.total_pendentes === 0) {
+            alert("Todos os candidatos aprovados deste filtro já receberam o e-mail.");
+        } else if (resultado.falhas === 0) {
+            flashBotaoOk(btnEmail);
+            alert(
+                `${resultado.enviados} ${resultado.enviados === 1 ? "e-mail enviado" : "e-mails enviados"} com sucesso.`,
+            );
+        } else {
+            alert(
+                `Envio concluído com falhas: ${resultado.enviados} enviado(s) e ${resultado.falhas} falha(s). Verifique as configurações de SMTP no .env.`,
+            );
+        }
+    } catch (erro) {
+        const mensagem = erro instanceof Error
+            ? erro.message
+            : "Não foi possível enviar os e-mails aos aprovados.";
+        alert(mensagem);
+        definirBotaoLoading(btnEmail, false);
+        btnEmail.textContent = textoOriginal;
+    } finally {
+        enviandoEmails = false;
+        atualizarBotaoEmail(filtradas());
+    }
+}
+
 function ehStatusInscricao(valor: string | undefined): valor is StatusInscricao {
     return valor === "pendente" || valor === "aprovado" || valor === "reprovado";
 }
@@ -237,6 +300,7 @@ function ehStatusInscricao(valor: string | undefined): valor is StatusInscricao 
 function exibirErroCarregamento(mensagem: string): void {
     contador.textContent = "Não foi possível carregar as inscrições.";
     btnBaixar.disabled = true;
+    btnEmail.disabled = true;
 
     const linha = document.createElement("tr");
     const celula = document.createElement("td");
@@ -250,6 +314,7 @@ function exibirErroCarregamento(mensagem: string): void {
 async function carregarInscricoes(): Promise<void> {
     contador.textContent = "Carregando inscrições...";
     btnBaixar.disabled = true;
+    btnEmail.disabled = true;
     preencherSkeletonTabela(corpo, 8, 6);
 
     try {
@@ -269,6 +334,7 @@ async function carregarInscricoes(): Promise<void> {
 
 selDisciplina.addEventListener("change", () => desenhar(true));
 btnBaixar.addEventListener("click", baixarPlanilha);
+btnEmail.addEventListener("click", enviarEmailAprovados);
 selOrdenar.addEventListener("change", () => desenhar(true));
 
 function statusParaDecisao(status: StatusInscricao): DecisaoResultado | null {
