@@ -35,7 +35,7 @@ class InscricaoRequest(BaseModel):
         pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
     )
     professor: str | None = Field(default=None, max_length=150)
-    declaracao_sem_outra_bolsa: Literal[True]
+    declaracao_sem_outra_bolsa: bool = False
 
 
 class InscricaoResponse(BaseModel):

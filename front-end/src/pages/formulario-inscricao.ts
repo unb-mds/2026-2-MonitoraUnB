@@ -320,11 +320,6 @@ botaoContinuar.addEventListener("click", async (evento) => {
     marcarCampoInvalido(campoContainer(campoMatricula));
     return;
   }
-  if (!campoConcordo.checked) {
-    mostrarErro("Confirme que você não recebe outra bolsa.");
-    marcarCampoInvalido(campoContainer(campoConcordo));
-    return;
-  }
 
   definirCarregando(true);
 
@@ -351,7 +346,7 @@ botaoContinuar.addEventListener("click", async (evento) => {
       periodoDisciplina: historico.disciplina.periodo,
       coefMencao: historico.disciplina.coef_mencao,
       coeficienteCandidatura: historico.coeficiente_candidatura,
-      declaracaoSemOutraBolsa: true,
+      declaracaoSemOutraBolsa: campoConcordo.checked,
       arquivoHistorico: arquivo.name,
     });
 

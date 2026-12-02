@@ -43,6 +43,7 @@ from backend.services.inscricoes_service import (
 )
 from backend.services.resultados_service import (
     InscricaoNaoEncontradaError,
+    listar_aprovados_pendentes_email,
     marcar_email_enviado,
     registrar_resultado as registrar_resultado_service,
 )
@@ -65,6 +66,14 @@ class ResultadoResponse(BaseModel):
     decisao: str
     email_enviado: bool
 
+class NotificarAprovadosRequest(BaseModel):
+    semestre: str = Field(..., pattern=r"^\d{4}/[12]$")
+    disciplina: str | None = None
+
+class NotificarAprovadosResponse(BaseModel):
+    total_pendentes: int
+    enviados: int
+    falhas: int
 
 class EnviarPlanilhaRequest(BaseModel):
     semestre: str = Field(..., pattern=r"^\d{4}/[12]$")
@@ -269,6 +278,7 @@ def criar_inscricao(
             historico=historico,
             semestre=dados.semestre,
             email=dados.email,
+            declaracao_sem_outra_bolsa=dados.declaracao_sem_outra_bolsa,
         )
     except DisciplinaNaoEncontradaError as erro:
         raise HTTPException(
@@ -311,6 +321,64 @@ def criar_inscricao(
         coeficiente_candidatura=historico.coeficiente_candidatura,
     )
 
+@router.post("/notificar-aprovados", response_model=NotificarAprovadosResponse)
+def notificar_aprovados(
+    dados: NotificarAprovadosRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> NotificarAprovadosResponse:
+    if not professor_autenticado(request.session):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="É necessário autenticar como professor para enviar os e-mails.",
+        )
+
+    try:
+        pendentes = listar_aprovados_pendentes_email(
+            db=db,
+            semestre=dados.semestre,
+            disciplina=dados.disciplina,
+        )
+    except ProcessoNaoEncontradoError as erro:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Não existe processo seletivo cadastrado para o semestre informado.",
+        ) from erro
+    except SQLAlchemyError as erro:
+        db.rollback()
+        logger.exception("Erro ao consultar aprovados pendentes de e-mail.")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Não foi possível consultar os aprovados no banco de dados.",
+        ) from erro
+
+    enviados = 0
+    falhas = 0
+    for resultado, inscricao in pendentes:
+        id_inscricao = inscricao.id_inscricao
+        try:
+            send_selection_result(
+                inscricao.aluno.email,
+                inscricao.aluno.nome,
+                inscricao.disciplina.nome,
+                True,
+            )
+            marcar_email_enviado(db, resultado)
+            enviados += 1
+        except Exception:
+            db.rollback()
+            logger.exception(
+                "Não foi possível enviar o e-mail de aprovação para a inscrição %s.",
+                id_inscricao,
+            )
+            falhas += 1
+
+    return NotificarAprovadosResponse(
+        total_pendentes=len(pendentes),
+        enviados=enviados,
+        falhas=falhas,
+    )
+
 
 @router.post("/{id_inscricao}/resultado", response_model=ResultadoResponse)
 def registrar_resultado_inscricao(
@@ -326,7 +394,7 @@ def registrar_resultado_inscricao(
         )
 
     try:
-        resultado, inscricao = registrar_resultado_service(
+        resultado, _ = registrar_resultado_service(
             db, id_inscricao, dados.decisao, dados.modalidade
         )
     except InscricaoNaoEncontradaError as erro:
@@ -342,22 +410,8 @@ def registrar_resultado_inscricao(
             detail="Não foi possível gravar o resultado no banco de dados.",
         ) from erro
 
-    email_enviado = False
-    try:
-        send_selection_result(
-            inscricao.aluno.email,
-            inscricao.aluno.nome,
-            inscricao.disciplina.nome,
-            dados.decisao == "APROVADO",
-        )
-        marcar_email_enviado(db, resultado)
-        email_enviado = True
-    except Exception:
-        db.rollback()
-        logger.exception("Não foi possível enviar o e-mail de resultado.")
-
     return ResultadoResponse(
         id_inscricao=id_inscricao,
         decisao=dados.decisao,
-        email_enviado=email_enviado,
+        email_enviado=resultado.email_enviado,
     )

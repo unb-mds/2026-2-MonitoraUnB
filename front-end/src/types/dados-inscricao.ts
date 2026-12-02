@@ -14,7 +14,7 @@ export type DadosInscricao = {
   periodoDisciplina: string;
   coefMencao: number;
   coeficienteCandidatura: number;
-  declaracaoSemOutraBolsa: true;
+  declaracaoSemOutraBolsa: boolean;
   arquivoHistorico: string; // só o nome do arquivo enviado
 };
 
