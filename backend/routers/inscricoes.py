@@ -1,11 +1,21 @@
 import logging
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    status,
+)
 from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from backend.config import get_settings
 from backend.database.database import get_db
 from backend.schemas.inscricoes import (
     DadosHistoricoAssinados,
@@ -15,7 +25,11 @@ from backend.schemas.inscricoes import (
     ProcessoAbertoResponse,
 )
 from backend.services.auth_service import professor_autenticado
-from backend.services.email_notifications import send_selection_result
+from backend.services.email_notifications import (
+    send_registration_confirmation,
+    send_selection_result,
+    send_spreadsheet_to_committee,
+)
 from backend.services.inscricoes_service import (
     DisciplinaNaoEncontradaError,
     InscricaoDuplicadaError,
@@ -50,6 +64,31 @@ class ResultadoResponse(BaseModel):
     id_inscricao: int
     decisao: str
     email_enviado: bool
+
+
+class EnviarPlanilhaRequest(BaseModel):
+    semestre: str = Field(..., pattern=r"^\d{4}/[12]$")
+    disciplina: str | None = None
+    destinatario: str | None = Field(
+        default=None,
+        max_length=150,
+        pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+    )
+
+
+class EnviarPlanilhaResponse(BaseModel):
+    enviada: bool
+    destinatario: str
+
+
+def _enviar_confirmacao_inscricao(email: str, nome: str, disciplina: str) -> None:
+    """Envia o e-mail de confirmação sem afetar a inscrição já registrada."""
+    try:
+        send_registration_confirmation(email, nome, disciplina)
+    except Exception:
+        logger.exception(
+            "Não foi possível enviar o e-mail de confirmação da inscrição."
+        )
 
 
 @router.get("/processo-aberto", response_model=ProcessoAbertoResponse)
@@ -145,9 +184,62 @@ def baixar_planilha_inscricoes(
     )
 
 
+@router.post("/planilha/enviar", response_model=EnviarPlanilhaResponse)
+def enviar_planilha_comissao(
+    dados: EnviarPlanilhaRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> EnviarPlanilhaResponse:
+    if not professor_autenticado(request.session):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="É necessário autenticar como professor para enviar a planilha.",
+        )
+
+    destinatario = dados.destinatario or getattr(
+        get_settings(), "COMISSAO_EMAIL", ""
+    )
+    if not destinatario:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Informe o e-mail do destinatário ou configure COMISSAO_EMAIL.",
+        )
+
+    try:
+        conteudo = gerar_planilha_inscricoes(
+            db=db,
+            semestre=dados.semestre,
+            disciplina=dados.disciplina,
+        )
+    except ProcessoNaoEncontradoError as erro:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Não existe processo seletivo cadastrado para o semestre informado.",
+        ) from erro
+    except SQLAlchemyError as erro:
+        db.rollback()
+        logger.exception("Erro ao gerar planilha de inscrições.")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Não foi possível gerar a planilha de inscrições.",
+        ) from erro
+
+    try:
+        send_spreadsheet_to_committee(destinatario, conteudo)
+    except Exception as erro:
+        logger.exception("Não foi possível enviar a planilha por e-mail.")
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Não foi possível enviar o e-mail com a planilha.",
+        ) from erro
+
+    return EnviarPlanilhaResponse(enviada=True, destinatario=destinatario)
+
+
 @router.post("", response_model=InscricaoResponse)
 def criar_inscricao(
     dados: InscricaoRequest,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
 ) -> InscricaoResponse:
     try:
@@ -172,7 +264,7 @@ def criar_inscricao(
         )
 
     try:
-        registrar_inscricao(
+        inscricao = registrar_inscricao(
             db=db,
             historico=historico,
             semestre=dados.semestre,
@@ -205,6 +297,13 @@ def criar_inscricao(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Não foi possível gravar a inscrição no banco de dados.",
         ) from erro
+
+    background_tasks.add_task(
+        _enviar_confirmacao_inscricao,
+        dados.email,
+        historico.aluno,
+        inscricao.disciplina.nome,
+    )
 
     return InscricaoResponse(
         status="registrada",

@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     SMTP_FROM: str = ""
     SMTP_USE_TLS: bool = True
 
+    # E-mail do presidente da comissão de monitoria (destino da planilha)
+    COMISSAO_EMAIL: str = ""
+
     # Auth do professor (login exclusivo — uma credencial)
     PROFESSOR_USERNAME: str = ""
     PROFESSOR_PASSWORD_HASH: str = ""
