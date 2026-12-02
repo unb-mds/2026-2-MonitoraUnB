@@ -1,0 +1,194 @@
+/* PÁGINA — Administração de processos seletivos (sobre global.css) */
+
+.admin-painel {
+    width: 100%;
+}
+
+.painel-topo {
+    margin-bottom: 22px;
+}
+
+.painel-titulo {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--texto);
+    margin-bottom: 4px;
+}
+
+.painel-sub {
+    color: var(--texto-suave);
+    font-size: 0.95rem;
+}
+
+.admin-secao-titulo {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--prof-verde-escuro);
+    margin-bottom: 18px;
+}
+
+.admin-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 8px 16px;
+    align-items: end;
+}
+
+.admin-form .campo {
+    margin-bottom: 12px;
+}
+
+.admin-form-acao {
+    margin-bottom: 12px;
+    display: flex;
+    align-items: flex-end;
+}
+
+.admin-dica {
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+    margin-top: 8px;
+}
+
+.admin-aviso {
+    margin: 0 0 18px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.92rem;
+}
+
+.admin-aviso.ok {
+    background: var(--sucesso-bg);
+    color: var(--sucesso);
+    border-left: 4px solid var(--sucesso);
+}
+
+.admin-aviso.erro {
+    background: var(--vermelho-claro);
+    color: var(--vermelho);
+    border-left: 4px solid var(--vermelho);
+}
+
+.admin-lista-card {
+    padding-bottom: 8px;
+}
+
+.admin-rolagem {
+    overflow-x: auto;
+}
+
+.admin-tabela {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+}
+
+.admin-tabela th {
+    background: #f7faf8;
+    color: var(--prof-verde-escuro);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--borda);
+}
+
+.admin-tabela td {
+    text-align: left;
+    padding: 14px 12px;
+    font-weight: 600;
+    border-bottom: 1px solid #edf1f4;
+    white-space: nowrap;
+}
+
+.admin-tabela tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.selo {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: color 0.25s ease, background-color 0.25s ease;
+}
+
+.selo-AGENDADO {
+    background: var(--unb-azul-claro);
+    color: var(--unb-azul-escuro);
+}
+
+.selo-ABERTO {
+    background: var(--sucesso-bg);
+    color: var(--sucesso);
+}
+
+.selo-ENCERRADO {
+    background: #edf1f4;
+    color: var(--texto-suave);
+}
+
+.btn-perigo {
+    background: var(--vermelho);
+    color: #ffffff;
+    border-color: var(--vermelho);
+}
+
+.btn-perigo:hover {
+    background: #912018;
+}
+
+.admin-dialogo {
+    border: 1px solid var(--borda);
+    border-radius: 16px;
+    background: #ffffff;
+    color: var(--texto);
+    padding: 28px 32px;
+    max-width: 420px;
+    width: calc(100% - 2rem);
+    box-shadow: var(--sombra);
+}
+
+.admin-dialogo::backdrop {
+    background: rgba(23, 54, 166, 0.35);
+}
+
+.admin-dialogo h3 {
+    margin: 0 0 10px;
+    font-size: 1.25rem;
+    color: var(--texto);
+}
+
+.admin-dialogo p {
+    color: var(--texto-suave);
+    margin-bottom: 8px;
+}
+
+.admin-dialogo-acoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+@media (max-width: 700px) {
+    .admin-form {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-form-acao .btn,
+    .admin-dialogo-acoes {
+        width: 100%;
+    }
+
+    .admin-dialogo-acoes {
+        flex-direction: column;
+    }
+
+    .site-header #sair {
+        width: auto;
+    }
+}

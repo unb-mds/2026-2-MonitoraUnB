@@ -8,6 +8,16 @@
 //   POST /admin/processos/{id}/limpar
 // Erros: o backend responde JSON { "detail": "mensagem" } e o painel exibe a mensagem.
 
+import {
+  animarTrocaLista,
+  aplicarStaggerLinhas,
+  definirBotaoLoading,
+  iniciarReveals,
+  preencherSkeletonTabela,
+  prefereMenosMovimentoAgora,
+  reiniciarAnimacaoClasse,
+} from "../utils/animacoes.js";
+
 type Situacao = "AGENDADO" | "ABERTO" | "ENCERRADO";
 
 interface Processo {
@@ -95,15 +105,18 @@ function formatarData(iso: string): string {
 function aviso(texto: string, tipo: "ok" | "erro"): void {
   const el = $("aviso");
   el.textContent = texto;
-  el.className = tipo;
+  el.className = `admin-aviso anim-status ${tipo}`;
   el.hidden = false;
+  if (!prefereMenosMovimentoAgora()) {
+    reiniciarAnimacaoClasse(el, "anim-fade-in");
+  }
 }
 
 function confirmar(titulo: string, texto: string, perigo: boolean): Promise<boolean> {
   const dlg = $<HTMLDialogElement>("dialogo");
   $("d-titulo").textContent = titulo;
   $("d-texto").textContent = texto;
-  $("d-ok").className = perigo ? "btn btn-perigo" : "btn btn-pri";
+  $("d-ok").className = perigo ? "btn btn-perigo" : "btn btn-verde";
   dlg.returnValue = "";
   return new Promise((resolver) => {
     dlg.addEventListener("close", () => resolver(dlg.returnValue === "sim"), { once: true });
@@ -118,7 +131,10 @@ function celula(texto: string): HTMLTableCellElement {
 }
 
 function desenhar(processos: Processo[]): void {
-  const corpo = $("lista");
+  const corpo = $("lista") as HTMLTableSectionElement;
+  const rolagem = document.querySelector(".admin-rolagem") as HTMLElement | null;
+  if (rolagem) animarTrocaLista(rolagem);
+
   corpo.replaceChildren();
   $("vazio").hidden = processos.length > 0;
 
@@ -128,14 +144,14 @@ function desenhar(processos: Processo[]): void {
 
     const tdSel = document.createElement("td");
     const selo = document.createElement("span");
-    selo.className = `selo selo-${p.status}`;
+    selo.className = `selo selo-${p.status} anim-status`;
     selo.textContent = ROTULO_SITUACAO[p.status];
     tdSel.append(selo);
 
     const acao = ACOES[p.status];
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = acao.perigo ? "btn btn-perigo" : "btn btn-sec";
+    btn.className = acao.perigo ? "btn btn-perigo" : "btn btn-secundario";
     btn.textContent = acao.rotulo;
     btn.addEventListener("click", () => executar(p, btn));
     const tdAcao = document.createElement("td");
@@ -144,9 +160,13 @@ function desenhar(processos: Processo[]): void {
     tr.append(tdSel, tdAcao);
     corpo.append(tr);
   }
+
+  aplicarStaggerLinhas(corpo.querySelectorAll("tr"));
 }
 
 async function carregar(): Promise<void> {
+  const corpo = $("lista") as HTMLTableSectionElement;
+  preencherSkeletonTabela(corpo, 5, 4);
   try {
     desenhar(await chamar<Processo[]>("GET", "/admin/processos"));
   } catch (e) {
@@ -158,13 +178,16 @@ async function executar(p: Processo, btn: HTMLButtonElement): Promise<void> {
   const acao = ACOES[p.status];
   if (acao.confirma && !(await confirmar(acao.confirma[0], acao.confirma[1], acao.perigo))) return;
 
-  btn.disabled = true;
+  const texto = btn.textContent ?? acao.rotulo;
+  definirBotaoLoading(btn, true, "Processando...");
   try {
     await chamar("POST", `/admin/processos/${p.id_processo}/${acao.caminho}`);
     aviso(`${acao.rotulo}: concluído para o semestre ${p.semestre}.`, "ok");
   } catch (e) {
     aviso((e as Error).message, "erro");
   }
+  definirBotaoLoading(btn, false);
+  btn.textContent = texto;
   await carregar();
 }
 
@@ -173,11 +196,15 @@ async function criar(ev: Event): Promise<void> {
   const semestre = $<HTMLInputElement>("semestre").value.trim().replace(/[.\-\s]/g, "/");
   const abertura = $<HTMLInputElement>("abertura").value;
   const encerramento = $<HTMLInputElement>("encerramento").value;
+  const botaoCriar = (ev.target as HTMLFormElement).querySelector(
+    'button[type="submit"]',
+  ) as HTMLButtonElement | null;
 
   if (!SEMESTRE_OK.test(semestre)) return aviso("Informe o semestre no formato AAAA/S, por exemplo 2026/2.", "erro");
   if (!abertura || !encerramento) return aviso("Informe as duas datas.", "erro");
   if (encerramento < abertura) return aviso("O fim das inscrições não pode ser antes do início.", "erro");
 
+  if (botaoCriar) definirBotaoLoading(botaoCriar, true, "Criando...");
   try {
     await chamar("POST", "/admin/processos", { semestre, data_abertura: abertura, data_encerramento: encerramento });
     aviso(`Processo ${semestre} criado como agendado.`, "ok");
@@ -185,12 +212,17 @@ async function criar(ev: Event): Promise<void> {
   } catch (e) {
     aviso((e as Error).message, "erro");
   }
+  if (botaoCriar) {
+    definirBotaoLoading(botaoCriar, false);
+    botaoCriar.textContent = "Criar processo";
+  }
   await carregar();
 }
 
 $("form-novo").addEventListener("submit", criar);
 $("sair").addEventListener("click", () => {
   // TODO (colega do back/front): chamar a rota de logout do projeto e redirecionar para o login.
-  window.location.href = "/login";
+  window.location.href = "login-professor.html";
 });
+iniciarReveals();
 carregar();

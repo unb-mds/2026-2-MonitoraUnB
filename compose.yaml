@@ -71,6 +71,16 @@ services:
       PROFESSOR_PASSWORD_HASH: ${PROFESSOR_PASSWORD_HASH:?Defina PROFESSOR_PASSWORD_HASH no .env}
       SESSION_SECRET: ${SESSION_SECRET:?Defina SESSION_SECRET no .env}
 
+      # --- Scraper do SIGAA ---
+      SCRAPER_CONCURRENCY: ${SCRAPER_CONCURRENCY:-1}
+      SCRAPER_DELAY: ${SCRAPER_DELAY:-1.5}
+      SCRAPER_MAX_REQUESTS_PER_SECOND: ${SCRAPER_MAX_REQUESTS_PER_SECOND:-2.0}
+      SCRAPER_MAX_RETRIES: ${SCRAPER_MAX_RETRIES:-3}
+      SCRAPER_RETRY_BACKOFF: ${SCRAPER_RETRY_BACKOFF:-1.0}
+      SCRAPER_REQUEST_TIMEOUT: ${SCRAPER_REQUEST_TIMEOUT:-45.0}
+      SCRAPER_HTML_PARSER: ${SCRAPER_HTML_PARSER:-lxml}
+      SIGAA_BASE_URL: ${SIGAA_BASE_URL:-https://sigaa.unb.br/sigaa}
+
 
     depends_on:
       db:
@@ -89,6 +99,12 @@ services:
 
     ports:
       - "127.0.0.1:3000:80"
+
+    # HTML/CSS/JS do host (branch atual) — evita servir cópia antiga da imagem sem --build
+    volumes:
+      - ./front-end/pages:/usr/share/nginx/html/pages:ro
+      - ./front-end/styles:/usr/share/nginx/html/styles:ro
+      - ./front-end/dist:/usr/share/nginx/html/dist:ro
 
     depends_on:
       - api

@@ -6,6 +6,7 @@ professores e turmas do SIGAA UnB.
 import math
 import logging
 import re
+from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, BackgroundTasks
@@ -27,8 +28,12 @@ from backend.schemas.scraping import (
     ScrapingStatusResponse,
     EstatisticasResponse,
 )
-from backend.scraping.sigaa import SigaaScraper
-from backend.services.scraping_service import executar_scraping, sincronizar_departamentos
+from backend.scraping.sigaa import DEPARTAMENTOS, SigaaScraper
+from backend.services.scraping_service import (
+    executar_scraping,
+    is_scraping_em_andamento,
+    sincronizar_departamentos,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -48,11 +53,9 @@ async def _executar_scraping_background(
     ano: Optional[str],
     periodo: Optional[str],
 ):
-    """Executa a rotina de scraping em background utilizando uma nova sessão de banco."""
-    db = SessionLocal()
+    """Executa a rotina de scraping em background usando sessão exclusiva no consumidor."""
     try:
         await executar_scraping(
-            db=db,
             log_id=log_id,
             nivel=nivel,
             tipo=tipo,
@@ -60,11 +63,10 @@ async def _executar_scraping_background(
             buscar_professores=buscar_professores,
             ano=ano,
             periodo=periodo,
+            session_factory=SessionLocal,
         )
     except Exception as e:
         logger.error(f"Erro na execução da background task de scraping: {e}")
-    finally:
-        db.close()
 
 
 # =============================================================================
@@ -121,6 +123,94 @@ def listar_disciplinas(
     }
 
 
+async def _enriquecer_disciplina(
+    disc: Disciplina,
+    buscar_detalhes: bool,
+    db: Session,
+    scraper: Optional[SigaaScraper],
+) -> tuple[DisciplinaComDepartamento, Optional[SigaaScraper]]:
+    """Busca detalhes sob demanda no SIGAA (se ainda não consultados) e monta o schema."""
+    precisa_detalhes = (
+        buscar_detalhes
+        and disc.detalhes_consultados_em is None
+        and disc.equivalencias is None
+        and disc.ementa is None
+    )
+    if precisa_detalhes:
+        if scraper is None:
+            scraper = SigaaScraper()
+        try:
+            detalhes = await scraper.buscar_detalhes_disciplina(
+                codigo=disc.codigo,
+                nivel=disc.nivel or "G",
+            )
+            if detalhes:
+                disc.pre_requisitos = detalhes.get("pre_requisitos")
+                disc.co_requisitos = detalhes.get("co_requisitos")
+                disc.equivalencias = detalhes.get("equivalencias")
+                disc.ementa = detalhes.get("ementa")
+
+                eq_itens = [
+                    eq
+                    for eq in detalhes.get("disciplinas_equivalentes", [])
+                    if eq.get("nome") and eq.get("codigo")
+                ]
+                if eq_itens:
+                    eq_codigos = [eq["codigo"] for eq in eq_itens]
+                    existentes = {
+                        d.codigo
+                        for d in db.query(Disciplina.codigo)
+                        .filter(Disciplina.codigo.in_(eq_codigos))
+                        .all()
+                    }
+                    for eq_item in eq_itens:
+                        if eq_item["codigo"] not in existentes:
+                            db.add(
+                                Disciplina(
+                                    codigo=eq_item["codigo"],
+                                    nome=eq_item["nome"],
+                                    nivel=disc.nivel,
+                                )
+                            )
+                            existentes.add(eq_item["codigo"])
+
+            # Registra a consulta mesmo quando os campos legitimamente não existem
+            disc.detalhes_consultados_em = datetime.now(timezone.utc).replace(tzinfo=None)
+            db.commit()
+            db.refresh(disc)
+        except Exception as e:
+            db.rollback()
+            logger.warning(f"Não foi possível obter detalhes de {disc.codigo} no SIGAA: {e}")
+
+    item_resp = DisciplinaComDepartamento.model_validate(disc)
+    eq_list = []
+    if disc.equivalencias:
+        codigos_eq = list(
+            dict.fromkeys(
+                c
+                for c in re.findall(r"\b[A-Z]{2,6}\d{3,6}\b", disc.equivalencias)
+                if c != disc.codigo
+            )
+        )
+        if codigos_eq:
+            nomes_por_cod = {
+                row.codigo: row.nome
+                for row in db.query(Disciplina.codigo, Disciplina.nome)
+                .filter(Disciplina.codigo.in_(codigos_eq))
+                .all()
+            }
+            for cod_eq in codigos_eq:
+                eq_list.append(
+                    DisciplinaEquivalente(
+                        codigo=cod_eq,
+                        nome=nomes_por_cod.get(cod_eq),
+                    )
+                )
+
+    item_resp.disciplinas_equivalentes = eq_list
+    return item_resp, scraper
+
+
 @router.get("/disciplinas/codigo/{codigo}", response_model=list[DisciplinaComDepartamento], tags=["Disciplinas"])
 async def buscar_por_codigo(
     codigo: str,
@@ -153,52 +243,10 @@ async def buscar_por_codigo(
 
     try:
         for disc in disciplinas:
-            # Se pedido e ainda não tiver detalhes no banco, busca no SIGAA
-            if buscar_detalhes and disc.equivalencias is None and disc.ementa is None:
-                if scraper is None:
-                    scraper = SigaaScraper()
-                try:
-                    detalhes = await scraper.buscar_detalhes_disciplina(
-                        codigo=disc.codigo,
-                        nivel=disc.nivel or "G",
-                    )
-                    if detalhes:
-                        disc.pre_requisitos = detalhes.get("pre_requisitos")
-                        disc.co_requisitos = detalhes.get("co_requisitos")
-                        disc.equivalencias = detalhes.get("equivalencias")
-                        disc.ementa = detalhes.get("ementa")
-
-                        # Cadastrar disciplinas equivalentes que ainda não estejam no banco
-                        for eq_item in detalhes.get("disciplinas_equivalentes", []):
-                            eq_cod = eq_item["codigo"]
-                            eq_nome = eq_item.get("nome")
-                            if eq_nome:
-                                existing_eq = db.query(Disciplina).filter_by(codigo=eq_cod).first()
-                                if not existing_eq:
-                                    db.add(Disciplina(codigo=eq_cod, nome=eq_nome, nivel=disc.nivel))
-
-                        db.commit()
-                        db.refresh(disc)
-                except Exception as e:
-                    logger.warning(f"Não foi possível obter detalhes de {disc.codigo} no SIGAA: {e}")
-
-            item_resp = DisciplinaComDepartamento.model_validate(disc)
-
-            # Extrair a lista de disciplinas equivalentes estruturadas
-            eq_list = []
-            if disc.equivalencias:
-                codigos_eq = re.findall(r"\b[A-Z]{2,6}\d{3,6}\b", disc.equivalencias)
-                vistos = set()
-                for cod_eq in codigos_eq:
-                    if cod_eq != disc.codigo and cod_eq not in vistos:
-                        vistos.add(cod_eq)
-                        eq_db = db.query(Disciplina).filter_by(codigo=cod_eq).first()
-                        nome_eq = eq_db.nome if eq_db else None
-                        eq_list.append(DisciplinaEquivalente(codigo=cod_eq, nome=nome_eq))
-
-            item_resp.disciplinas_equivalentes = eq_list
+            item_resp, scraper = await _enriquecer_disciplina(
+                disc, buscar_detalhes, db, scraper
+            )
             respostas.append(item_resp)
-
     finally:
         if scraper:
             await scraper.close()
@@ -220,47 +268,15 @@ async def obter_disciplina_por_id(
     if not disciplina:
         raise HTTPException(status_code=404, detail="Disciplina não encontrada")
 
-    if buscar_detalhes and disciplina.equivalencias is None and disciplina.ementa is None:
-        scraper = SigaaScraper()
-        try:
-            detalhes = await scraper.buscar_detalhes_disciplina(
-                codigo=disciplina.codigo,
-                nivel=disciplina.nivel or "G",
-            )
-            if detalhes:
-                disciplina.pre_requisitos = detalhes.get("pre_requisitos")
-                disciplina.co_requisitos = detalhes.get("co_requisitos")
-                disciplina.equivalencias = detalhes.get("equivalencias")
-                disciplina.ementa = detalhes.get("ementa")
-
-                for eq_item in detalhes.get("disciplinas_equivalentes", []):
-                    eq_cod = eq_item["codigo"]
-                    eq_nome = eq_item.get("nome")
-                    if eq_nome:
-                        existing_eq = db.query(Disciplina).filter_by(codigo=eq_cod).first()
-                        if not existing_eq:
-                            db.add(Disciplina(codigo=eq_cod, nome=eq_nome, nivel=disciplina.nivel))
-
-                db.commit()
-                db.refresh(disciplina)
-        except Exception as e:
-            logger.warning(f"Não foi possível obter detalhes de {disciplina.codigo} no SIGAA: {e}")
-        finally:
+    scraper = None
+    try:
+        item_resp, scraper = await _enriquecer_disciplina(
+            disciplina, buscar_detalhes, db, scraper
+        )
+    finally:
+        if scraper:
             await scraper.close()
 
-    item_resp = DisciplinaComDepartamento.model_validate(disciplina)
-    eq_list = []
-    if disciplina.equivalencias:
-        codigos_eq = re.findall(r"\b[A-Z]{2,6}\d{3,6}\b", disciplina.equivalencias)
-        vistos = set()
-        for cod_eq in codigos_eq:
-            if cod_eq != disciplina.codigo and cod_eq not in vistos:
-                vistos.add(cod_eq)
-                eq_db = db.query(Disciplina).filter_by(codigo=cod_eq).first()
-                nome_eq = eq_db.nome if eq_db else None
-                eq_list.append(DisciplinaEquivalente(codigo=cod_eq, nome=nome_eq))
-
-    item_resp.disciplinas_equivalentes = eq_list
     return item_resp
 
 
@@ -427,10 +443,20 @@ async def iniciar_scraping(
     - **ano**: Ano letivo (ex: '2026')
     - **periodo**: Período letivo (ex: '2')
     """
+    if is_scraping_em_andamento(db):
+        raise HTTPException(
+            status_code=409,
+            detail="Já existe uma sincronização de scraping em andamento.",
+        )
+
+    total_deptos = (
+        1 if request.departamento_sigaa_id is not None else len(DEPARTAMENTOS)
+    )
     log = ScrapingLog(
         departamento_sigaa_id=request.departamento_sigaa_id,
         nivel=request.nivel,
         status="RUNNING",
+        departamentos_esperados=total_deptos,
         mensagem="Scraping enfileirado para execução em segundo plano",
     )
     db.add(log)

@@ -29,6 +29,10 @@
     font-weight: 700;
 }
 
+.pa-status[data-estado="aberto"] {
+    color: var(--sucesso);
+}
+
 .pa-status:empty {
     display: none;
 }
